@@ -8,6 +8,7 @@ export function settings() {
     SESSION_SECRET: secret,
     CRON_SECRET: cron,
     OWNER_PASSWORD: password,
+    PARTNER_PASSWORD: partner,
     RETENTION_DAYS: days = "30",
   } = process.env;
   if (
@@ -17,6 +18,8 @@ export function settings() {
     !secret ||
     !cron ||
     !password ||
+    !partner ||
+    partner.length < 12 ||
     new URL(origin).origin !== origin ||
     (!origin.startsWith("https://") &&
       !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) ||
@@ -24,11 +27,19 @@ export function settings() {
     secret.length < 32 ||
     cron.length < 32 ||
     password.length < 12 ||
-    new Set([secret, cron, password]).size !== 3 ||
+    new Set([secret, cron, password, partner]).size !== 4 ||
     !/^[1-9]\d{0,3}$/.test(days)
   )
     throw Error("Eksik ayar");
-  return { origin, database, secret, cron, password, days: Number(days) };
+  return {
+    origin,
+    database,
+    secret,
+    cron,
+    password,
+    partner,
+    days: Number(days),
+  };
 }
 
 let pool: Pool | undefined;

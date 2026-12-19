@@ -48,6 +48,7 @@ export async function testDatabase(run) {
           DATABASE_URL: database,
           BOOTH_MODE: "live",
           OWNER_PASSWORD: random(),
+          PARTNER_PASSWORD: random(),
           SESSION_SECRET: random(),
           CRON_SECRET: random(),
           RETENTION_DAYS: "30",

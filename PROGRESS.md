@@ -103,3 +103,7 @@
 ## 08 · Şeritleri başlatan kişiye göre ayır ve veritabanı sınırlarını uygula
 - 001_booth.sql ve 002_login.sql boş geçici PostgreSQL üzerinde sırayla uygulandı. İki kişiden biri şeridi başlatabiliyor.
 - npm run test:db geçti. Yinelenen konum, hatalı taraf, 0 ve 5, büyük JPEG ve şema değiştirme reddedildi. Üst kayıt silindiğinde bağlı kareler silindi. Bulut kurulumu bekliyor.
+
+## 09 · İki ayrı başlangıç parolası ve bağlantıyla davet oturumu ekle
+- İki bağımsız hazırlayan parolası, 12 saatlik imzalı giriş, 15 dakikalık kalıcı deneme sınırı ve sürüme bağlı misafir çerezi eklendi. Misafir için parola istenmez.
+- Lint ve tip kontrolü geçti. Rol ayrımı ve davet yenileme uçtan uca testleri sonraki adımda.

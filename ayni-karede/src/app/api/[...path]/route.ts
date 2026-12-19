@@ -1,0 +1,56 @@
+import { NextRequest, NextResponse } from "next/server";
+import { settings } from "@/lib/server/database";
+import {
+  check,
+  clear,
+  exchange,
+  Failure,
+  identity,
+  login,
+  ok,
+} from "@/lib/server/auth";
+export const runtime = "nodejs";
+async function dispatch(req: NextRequest) {
+  const { origin } = settings();
+  const path = req.nextUrl.pathname.slice(5);
+  check(req.headers.get("host") === new URL(origin).host, 403);
+  if (req.method !== "GET") {
+    check(req.headers.get("origin") === origin, 403);
+    const size = Number(req.headers.get("content-length"));
+    check(
+      Number.isSafeInteger(size) &&
+        size >= 0 &&
+        size <= (req.method === "PUT" ? 2097152 : 8192),
+      413,
+    );
+  }
+  if (req.method === "POST") {
+    if (path === "owner/login") return login(req);
+    if (path === "invite/exchange") return exchange(req);
+    if (path === "logout") return clear(clear(ok(), "owner"), "guest");
+  }
+  const user = await identity(req);
+  if (req.method === "GET" && path === "current" && user.role === "owner")
+    return ok({ role: user.role });
+  throw new Failure(404);
+}
+async function handle(req: NextRequest) {
+  let response: NextResponse;
+  try {
+    response = await dispatch(req);
+  } catch (error) {
+    response = NextResponse.json(
+      { error: true },
+      { status: error instanceof Failure ? error.status : 503 },
+    );
+    if (
+      req.nextUrl.pathname === "/api/invite/exchange" &&
+      response.status === 403
+    )
+      clear(response, "guest");
+  }
+  response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  return response;
+}
+export { handle as GET, handle as POST, handle as PUT, handle as DELETE };
