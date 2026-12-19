@@ -6,7 +6,7 @@ for (const [width, height] of [
 ]) {
   test("Şerit " + width, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.goto("/davet");
+    await page.goto("/davet?ornek=1");
     await expect(page.getByText("Kamerayı aç")).toBeVisible();
     await expect(page.locator("video")).toHaveCount(0);
     await expect(page.locator(".pair img")).toHaveCount(4);

@@ -1,7 +1,10 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { demo, type Strip } from "@/lib/booth/session";
 
+import { exchange, type Access } from "@/lib/booth/share";
+import { Invitation } from "./Invitation";
 import { Result } from "../gift/Result";
 
 import { Capture, Picture } from "./Capture";
@@ -23,22 +26,56 @@ function Row({ strip, i }: { strip: Strip; i: number }) {
   );
 }
 
-export function Studio({ initial }: { initial?: ReturnType<typeof demo> }) {
+export function Studio({
+  initial,
+  guestKey = "",
+}: {
+  initial?: ReturnType<typeof demo>;
+  guestKey?: string;
+}) {
+  const router = useRouter();
   const [booth] = useState(() => initial ?? demo());
   const [strip, setStrip] = useState(booth.status);
   const [index, select] = useState(0);
   const [locked, setLocked] = useState(false);
   const side = strip.phase === "draft" ? "left" : "right";
   const review = index < 0;
-  function finish() {
-    if (side === "left") setStrip(booth.invite());
-    else setStrip(booth.complete());
+
+  const [access, setAccess] = useState<Access>();
+  const [error, setError] = useState("");
+  async function finish() {
+    if (locked) return;
+    setLocked(true);
+    setError("");
+    try {
+      if (side === "left") {
+        const response = await exchange("create", "", strip.left);
+        setAccess(await response.json());
+        setStrip(booth.invite());
+      } else {
+        if (guestKey) await exchange("finish", guestKey, strip.right);
+        setStrip(booth.complete());
+      }
+    } catch (e) {
+      setError(
+        e instanceof Error && e.message === "409"
+          ? "Şerit zaten tamamlandı. Bağlantıyı yeniden aç."
+          : "Şerit kaydedilemedi. Lütfen tekrar dene.",
+      );
+    } finally {
+      setLocked(false);
+    }
   }
   if (strip.phase === "completed")
     return (
       <Result
         strip={strip}
         restart={() => {
+          if (initial) {
+            router.push("/");
+            return;
+          }
+          setAccess(undefined);
           booth.remove();
           setStrip(booth.create());
 
@@ -109,23 +146,17 @@ export function Studio({ initial }: { initial?: ReturnType<typeof demo> }) {
       )}
       {review && (
         <aside>
-          {waiting ? (
-            <button
-              onClick={() => {
-                setStrip(booth.open());
-                select(0);
-              }}
-            >
-              Davetli görünümüne geç
-            </button>
+          {waiting && access ? (
+            <Invitation access={access} onResult={setStrip} />
           ) : (
             <>
               <p>
                 Karelere dokunarak yeniden çekebilirsin. Onaydan sonra
                 seçimlerin sabitlenir.
               </p>
-              <button onClick={finish}>
-                {side === "left" ? "Davet oluştur" : "Şeridi tamamla"}
+              {error && <p role="alert">{error}</p>}
+              <button disabled={locked} onClick={finish}>
+                {side === "left" ? "Bağlantı oluştur" : "Şeridi tamamla"}
               </button>
             </>
           )}

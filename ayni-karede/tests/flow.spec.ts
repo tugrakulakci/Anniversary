@@ -1,5 +1,10 @@
 import { test, expect } from "@playwright/test";
-test("İki rol ve tekrar çekim", async ({ page }) => {
+test("İki rol ve tekrar çekim", async ({ page: owner, browser }) => {
+  let page = owner;
+  const guest = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/hazirla");
@@ -29,8 +34,16 @@ test("İki rol ve tekrar çekim", async ({ page }) => {
     await expect(page.locator("button.pair")).toHaveCount(4);
     await expect(page.getByText(/Ayrı yerlerde/)).toHaveCount(0);
     if (side === "left") {
-      await click("Davet oluştur");
-      await click("Davetli görünümüne geç");
+      await click("Bağlantı oluştur");
+      await expect(page.getByText("Yeni sekmede aç")).toBeVisible();
+      const link = await page.getByText("Yeni sekmede aç").getAttribute("href");
+      page = guest;
+      await page.goto(link!);
+      await expect(page.locator(".pair img")).toHaveCount(4);
+      expect(new URL(page.url()).hash).toBe("");
+      await page.getByLabel("3. kareyi seç").click();
+      await expect(page.getByText("03 / 04")).toBeVisible();
+      await page.getByLabel("1. kareyi seç").click();
     } else {
       await expect(page.locator("button.pair img")).toHaveCount(8);
       await page
@@ -52,6 +65,19 @@ test("İki rol ve tekrar çekim", async ({ page }) => {
       .locator(".strip img")
       .evaluateAll((imgs) => imgs.map((img) => img.getAttribute("alt"))),
   ).toEqual(["L1", "R1", "L2", "R2", "L3", "R3", "L4", "R4"]);
+  await owner.bringToFront();
+  await expect(owner.locator(".strip img")).toHaveCount(8, { timeout: 12000 });
+  await guest.bringToFront();
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    click("Şeridi kaydet"),
+  ]);
+  const bytes = await (
+    await import("node:fs/promises")
+  ).readFile(await file.path());
+  expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([
+    1920, 4020,
+  ]);
   await click("Mektubunu aç");
   await expect(page.getByText(/Ayrı yerlerde/)).toBeVisible();
   await page.screenshot({ path: "test-results/mektup.png", fullPage: true });

@@ -24,3 +24,14 @@ npm run build
 ```
 
 Playwright bilgisayardaki Chrome ve sentetik kamera kullanır. Gerçek telefon testi ayrıca yapılmalıdır.
+
+## İki oturumla yerel prova
+
+1. İlk dört kareyi onaylayıp **Bağlantı oluştur** düğmesine basın. Sonucu görebilmek için ilk sekmeyi açık bırakın.
+2. **Yeni sekmede aç** seçeneğini kullanın veya bağlantıyı aynı bilgisayarda ikinci bir tarayıcıya kopyalayın. Bağlantıya erişen kişi fotoğrafları görebilir ve şeridi tamamlayabilir.
+3. İkinci kişi istediği satırı seçip sağ tarafı doldurur. **Şeridi tamamla** ile sonuç iki tarafta da görünür. İlk sekme görünür olduğunda beş saniyede bir kontrol yapar.
+4. **Şeridi kaydet** ile 1920 × 4020 PNG indirin.
+
+Yalnızca geliştirme sunucusunda BOOTH_MODE=demo ile çalışır. Bağlantı oluşturulunca ilk dört JPEG, şerit tamamlanınca diğer dört JPEG yerel sunucunun belleğine gider. Yenileme kaydedilmemiş çekimleri kaybettirir. Tekrar girişte orijinal bağlantı gerekir. Sunucu yeniden başlarsa veya bir saat geçerse prova sona erer. Aynı anda en fazla 32 prova tutulur. İnternet üzerinden paylaşım için kalıcı sunucu ve HTTPS kurulumu henüz yapılmadı.
+
+[Örnek şeridi açın](http://127.0.0.1:3000/davet?ornek=1) seçeneği sunucuya fotoğraf göndermeden ikinci tarafı gösterir.

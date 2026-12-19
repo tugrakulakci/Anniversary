@@ -52,3 +52,10 @@
 - Dört satırlık siyah-beyaz şerit, bağımsız kare seçimi, animasyonlu sonuç ve PNG indirme eklendi.
 - npm run lint, npm run typecheck ve 8 Chrome testi geçti. 360 ve 390 px çekim ve kontrol görüntüleri incelendi.
 - Sırada yerel bağlantıyla ayrı oturum provası var.
+
+## Tasarım revizyonu 02 — Ayrı tarayıcılarda bağlantı provası
+- Yerel geliştirme sunucusunda /api/prova, davet, bekleme ve sonuç güncellemesi eklendi. Şerit başına dört onaylı JPEG tek seferde yerel belleğe aktarılır. Erişim bir saatle sınırlıdır.
+- npm run lint, npm run typecheck, npm test (3/3), npm run test:e2e (8/8) ve npm run build geçti.
+- İki ayrı Chrome oturumu, serbest sıra, tekrar çekim, ortak sonuç, PNG boyutları ve örnek mektup sınandı. Masaüstü ve mobil ekran görüntüleri incelendi.
+- Bu yerel prototipte sayfa yenilendiğinde devam eden çekim kaybolur. Cihazlar arası internet erişimi ve fiziksel telefon denenmedi. Canlı yayın yapılmadı.
+- Sonraki aşamada gerçek davet için ayrı test veritabanı, kimlik doğrulama, tek tek yükleme ve kalıcı oturumlar hazırlanacak.

@@ -264,3 +264,12 @@ aside p {
     margin-top: 0;
   }
 }
+aside a {
+  display: grid;
+  place-items: center;
+  border: 1px solid #111;
+  border-radius: 32px;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 44px;
+}
