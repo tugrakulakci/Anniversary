@@ -1,0 +1,15 @@
+.idea/
+.venv/
+.tools/
+.DS_Store
+__pycache__/
+.env*
+!.env.example
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
+coverage/
+*.log
