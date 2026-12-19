@@ -1,6 +1,6 @@
 import "./globals.css";
 export const metadata = {
-  title: "Aynı Karede",
+  title: "Duet",
   robots: { index: false, follow: false },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {

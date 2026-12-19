@@ -72,6 +72,7 @@ test("İki rol ve tekrar çekim", async ({ page: owner, browser }) => {
     page.waitForEvent("download"),
     click("Şeridi kaydet"),
   ]);
+  expect(file.suggestedFilename()).toBe("duet.png");
   const bytes = await (
     await import("node:fs/promises")
   ).readFile(await file.path());

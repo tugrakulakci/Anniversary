@@ -8,5 +8,6 @@ test("Türkçe ana sayfa kamera istemez", async ({ page }) => {
   });
   await page.goto("/");
   await expect(page.getByText("Kamerayı aç")).toBeVisible();
-  await expect(page).toHaveTitle("Aynı Karede");
+  await expect(page.getByRole("heading", { name: /^duet$/i })).toBeVisible();
+  await expect(page).toHaveTitle("Duet");
 });

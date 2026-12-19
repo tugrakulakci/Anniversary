@@ -35,7 +35,7 @@ export async function download(strip: Strip) {
     canvas.toBlob((b) => (b ? resolve(b) : reject(Error())), "image/png"),
   );
   const a = document.createElement("a");
-  a.download = "ayni-karede.png";
+  a.download = "duet.png";
   a.href = URL.createObjectURL(blob);
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);

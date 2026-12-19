@@ -234,9 +234,6 @@ aside p {
     width: auto;
     transform: none;
   }
-  h1 br {
-    display: none;
-  }
   .counter {
     margin: 0 0 0 auto;
     font-size: 12px;

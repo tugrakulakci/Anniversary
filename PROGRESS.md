@@ -64,3 +64,7 @@
 - Studio, Result ve globals.css içindeki dekoratif yıldızlar kaldırıldı. story.ts örnek kareleri yalnızca taraf ve sıra etiketiyle gösteriyor.
 - npm run lint, npm run typecheck, 3 birim testi ve 8 Chrome testi geçti.
 - Yeni isim seçilene kadar mevcut uygulama adı korundu.
+
+## Tasarım revizyonu 04 — Duet
+- Çekim ekranı, sekme başlığı, npm paketi, README ve indirilen duet.png dosyası yeni adı kullanıyor. Uygulama dizini ve depo adresi korunuyor.
+- npm run typecheck, npm run lint, 3 birim testi ve 8 Chrome testi geçti. Başlık ve dosya adı otomatik olarak doğrulandı.

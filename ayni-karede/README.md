@@ -1,4 +1,4 @@
-# Aynı Karede
+# Duet
 
 Node.js 24 ve npm ile depo kökünden yerel web uygulamasını başlatın.
 

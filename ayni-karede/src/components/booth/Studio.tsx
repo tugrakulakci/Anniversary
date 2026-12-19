@@ -88,18 +88,7 @@ export function Studio({
   return (
     <section className="booth">
       <header>
-        <h1>
-          {waiting ? (
-            "Şerit hazır"
-          ) : review ? (
-            "Son kontrol"
-          ) : (
-            <>
-              Aynı <br />
-              Karede
-            </>
-          )}
-        </h1>
+        <h1>{waiting ? "Şerit hazır" : review ? "Son kontrol" : "Duet"}</h1>
         <p className="counter">
           {waiting
             ? "04 / 04"
