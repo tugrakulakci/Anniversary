@@ -95,3 +95,7 @@
 - İlk kişi son kontrolde isimleri ve tarihi isteğe bağlı olarak ekleyebiliyor. Bu bilgiler iki oturuma ve PNG çıktısına aktarılıyor. Tarih boşsa gösterilmiyor. İsimsiz şeritlerde “İkimiz” yazıyor.
 - Baskı animasyonu görüntü hazır olduğunda başlıyor ve hareket azaltma tercihini izliyor. Ekranda gösterilen 1920 × 4020 piksel PNG kaydedilebiliyor veya tam boy açılabiliyor. Küçük ekranda üç sonuç düğmesi de görünür durumda.
 - Derleme, lint, tip kontrolü, 4 birim ve 10 Chrome testi geçti. İki oturum, 8 fotoğrafın sırası, orta birleşim, baskı alt yazıları, tarihli ve tarihsiz görünüm kontrol edildi. Prova hâlâ yerel sunucuyla sınırlı.
+
+## 07 · PostgreSQL bağlantısını ve izole test ortamını kur
+- Sunucuya özel bağlantı havuzu, ayar denetimleri ve geçici PostgreSQL test ortamı kuruldu. .env.local Git dışında.
+- Tip kontrolü ve npm run test:db geçti. SELECT current_user yerelde booth_app döndürdü. Neon hesabı henüz bağlı değil.

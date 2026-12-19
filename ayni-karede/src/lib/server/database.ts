@@ -1,0 +1,63 @@
+import "server-only";
+import { Pool, type PoolClient } from "pg";
+
+export function settings() {
+  const {
+    APP_ORIGIN: origin,
+    DATABASE_URL: database,
+    SESSION_SECRET: secret,
+    CRON_SECRET: cron,
+    OWNER_PASSWORD: password,
+    RETENTION_DAYS: days = "30",
+  } = process.env;
+  if (
+    process.env.BOOTH_MODE !== "live" ||
+    !origin ||
+    !database ||
+    !secret ||
+    !cron ||
+    !password ||
+    new URL(origin).origin !== origin ||
+    (!origin.startsWith("https://") &&
+      !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) ||
+    new URL(database).username !== "booth_app" ||
+    secret.length < 32 ||
+    cron.length < 32 ||
+    password.length < 12 ||
+    new Set([secret, cron, password]).size !== 3 ||
+    !/^[1-9]\d{0,3}$/.test(days)
+  )
+    throw Error("Eksik ayar");
+  return { origin, database, secret, cron, password, days: Number(days) };
+}
+
+let pool: Pool | undefined;
+export async function transaction<T>(action: (db: PoolClient) => Promise<T>) {
+  if (!pool) {
+    pool = new Pool({
+      connectionString: settings().database,
+      max: 4,
+      connectionTimeoutMillis: 10000,
+      idleTimeoutMillis: 15000,
+      allowExitOnIdle: true,
+    });
+    pool.on("error", () => console.error("Veritabanı bağlantısı kesildi."));
+  }
+  const db = await pool.connect();
+  let discard = false;
+  try {
+    await db.query("BEGIN");
+    const result = await action(db);
+    await db.query("COMMIT");
+    return result;
+  } catch (e) {
+    try {
+      await db.query("ROLLBACK");
+    } catch {
+      discard = true;
+    }
+    throw e;
+  } finally {
+    db.release(discard);
+  }
+}
