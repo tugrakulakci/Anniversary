@@ -1,5 +1,5 @@
-import { readCaption, type Caption } from "./caption";
-import { demo, type Strip } from "./session";
+import { readCaption, type Caption } from "../booth/caption";
+import { demo, type Strip } from "../booth/session";
 export type Access = { guest: string; owner: string };
 export async function exchange(
   action: "create" | "open" | "finish" | "poll",

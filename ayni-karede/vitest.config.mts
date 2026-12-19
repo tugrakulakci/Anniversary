@@ -1,2 +1,2 @@
-const config = { test: { include: ["tests/**/*.test.ts"] } };
+const config = { test: { include: ["tests/unit/**/*.test.ts"] } };
 export default config;

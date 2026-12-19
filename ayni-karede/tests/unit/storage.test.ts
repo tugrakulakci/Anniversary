@@ -2,9 +2,9 @@ import { expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
-import { collection, booth } from "../src/lib/server/booths";
-import { cleanup } from "../src/lib/server/cleanup";
-import { login, exchange, type Identity } from "../src/lib/server/auth";
+import { collection, booth } from "../../src/lib/server/booths";
+import { cleanup } from "../../src/lib/server/cleanup";
+import { login, exchange, type Identity } from "../../src/lib/server/auth";
 
 const { files } = vi.hoisted(() => ({
   files: new Map<string, { bytes: Buffer; etag: string }>(),

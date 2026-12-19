@@ -1,6 +1,6 @@
 import { Live } from "@/components/booth/Live";
 import { connection } from "next/server";
-import { Preview } from "@/components/gift/Preview";
+import { Preview } from "@/components/demo/Preview";
 export default async function Page() {
   await connection();
   if (process.env.BOOTH_MODE === "live") return <Live role="guest" />;

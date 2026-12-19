@@ -1,5 +1,5 @@
 import { test, expect } from "vitest";
-import { demo } from "../src/lib/booth/session";
+import { demo } from "../../src/lib/booth/session";
 test("dört poz, başarısız yenileme, kilitler ve sıfırlama", async () => {
   const b = demo();
   for (const side of ["left", "right"] as const) {

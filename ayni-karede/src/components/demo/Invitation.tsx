@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { exchange, restore, type Access } from "@/lib/booth/share";
+import { exchange, restore, type Access } from "@/lib/demo/share";
 import type { Strip } from "@/lib/booth/session";
 export function Invitation({
   access,

@@ -146,3 +146,7 @@
 ## 17 · Davet bağlantısını koru ve eski şeritlerin temizliğini hızlandır
 - Boş sonuç sayfası, kullanılmayan demo ayarları ve parola formu stilleri kaldırıldı. Davet bağlantısı, davetli fotoğraf onayladığında kopyalanabilir kalır. Şerit silindiğinde özel depoda bekleyen temizlik başlatılır.
 - Derleme, lint, tip kontrolü, 5 birim testi, 10 demo tarayıcı testi ve yerel PostgreSQL ile iki oturumlu yayın provası geçti.
+
+## 18 · Prova kodunu ve testleri düzenle, proje haritası ekle
+- Prova ekranları ve prova paylaşım istemcisi demo klasörlerine taşındı. Birim ve uçtan uca testler ayrı klasörlerden çalışıyor. GitHub ana sayfasına kurulum ve kaynak dosya rehberi eklendi; kullanım notları canlı bağlantı akışıyla eşleştirildi.
+- Lint, tip kontrolü, 5 birim testi, 10 tarayıcı testi, üretim derlemesi, PostgreSQL şeması ve üretim akışı testi geçti.

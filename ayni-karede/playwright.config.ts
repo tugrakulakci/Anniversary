@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 const baseURL = "http://127.0.0.1:3000";
 export default defineConfig({
-  testDir: "tests",
+  testDir: "tests/e2e",
   testMatch: "**/*.spec.ts",
   use: { baseURL, channel: "chrome" },
   webServer: {

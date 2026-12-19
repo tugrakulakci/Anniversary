@@ -6,8 +6,8 @@ import { BoothHeader } from "@/components/booth/BoothHeader";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { demo, type Strip } from "@/lib/booth/session";
 
-import { exchange, type Access } from "@/lib/booth/share";
-import { Invitation } from "./Invitation";
+import { exchange, type Access } from "@/lib/demo/share";
+import { Invitation } from "../demo/Invitation";
 import { Result } from "../gift/Result";
 
 import { Capture, Picture } from "./Capture";

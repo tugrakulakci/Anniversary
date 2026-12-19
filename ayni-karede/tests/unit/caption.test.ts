@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatDate, readCaption } from "../src/lib/booth/caption";
+import { formatDate, readCaption } from "../../src/lib/booth/caption";
 test("Şerit başlığı tarih uydurmaz ve takvim gününü korur", () => {
   const data = new FormData();
   expect(readCaption(data)).toEqual({ names: "", date: "" });

@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import { Studio } from "../booth/Studio";
 import { demo } from "@/lib/booth/session";
 import { samplePhoto } from "@/lib/booth/story";
-import { exchange, restore } from "@/lib/booth/share";
+import { exchange, restore } from "@/lib/demo/share";
 export function Preview() {
   const [session, setSession] = useState<{
     booth: ReturnType<typeof demo>;
