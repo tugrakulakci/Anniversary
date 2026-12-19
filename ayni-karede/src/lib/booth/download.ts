@@ -13,7 +13,7 @@ export async function download(strip: Strip) {
       try {
         ctx.drawImage(
           bitmap,
-          side === "left" ? 60 : 960,
+          side === "left" ? 50 : 970,
           60 + i * 920,
           900,
           900,

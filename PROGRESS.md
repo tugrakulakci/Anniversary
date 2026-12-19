@@ -73,3 +73,7 @@
 - İki yarım daire, özel DUET yazısı, sekme simgesi, hafif film dokusu, ince çerçeveli düğmeler ve kâğıt gölgesi eklendi. Finalde iki yarım birleşiyor. Hareket azaltma tercihi destekleniyor.
 - npm run lint, npm run typecheck, npm test (3/3), npm run build ve npm run test:e2e (8/8) geçti. 360 px ekranda yan yana düğmelerin taşması düzeltildi.
 - Chrome'da masaüstü ve mobil ekran görüntüleri incelendi. Fiziksel telefon testi yapılmadı.
+
+## Tasarım revizyonu 06 — Ayrı kareler
+- Çekim öncesi, çekim, kontrol ve sonuç ekranlarında sütunlar arasına satır aralığıyla aynı 6 px beyaz boşluk eklendi. PNG çıktısında iki sütun arasında 20 px boşluk var.
+- Üç ekran boyutunda boş ve kısmen dolu karelerin oranı ve aralığı, ayrıca PNG merkezindeki beyaz pikseller kontrol edildi. npm run typecheck, npm run lint, 3 birim ve 8 Chrome testi geçti.

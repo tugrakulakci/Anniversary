@@ -30,11 +30,7 @@ export function Result({
       <BoothHeader title="İkimiz" />
       <div className="strip">
         {strip.left.map((photo, i) => (
-          <div
-            key={i}
-            className="pair"
-            style={{ gridColumn: 1, aspectRatio: 2 }}
-          >
+          <div key={i} className="pair" style={{ gridColumn: 1 }}>
             <span>
               <Picture photo={photo!} alt={"L" + (i + 1)} />
             </span>

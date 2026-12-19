@@ -60,12 +60,14 @@ button:disabled:not(.pair) {
   }
 }
 .booth {
+  --gutter: 6px;
+  --frame: calc((var(--w) - var(--gutter)) / 2);
   --w: clamp(230px, 36svh, 370px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--w) minmax(0, 1fr);
-  grid-template-rows: repeat(4, calc(var(--w) / 2));
+  grid-template-rows: repeat(4, var(--frame));
   column-gap: clamp(26px, 7vw, 110px);
-  row-gap: 6px;
+  row-gap: var(--gutter);
   align-items: center;
   width: min(100%, 1080px);
   isolation: isolate;
@@ -163,13 +165,15 @@ aside p {
   gap: 10px;
 }
 .pair {
+  place-items: stretch;
   grid-column: 2;
   display: grid;
   grid-template-columns: 1fr 1fr;
   padding: 0;
   border: none;
   border-radius: 0;
-  background: #131313 url("/grain.svg");
+  background: white;
+  column-gap: var(--gutter);
   height: 100%;
   position: relative;
   overflow: hidden;
@@ -181,10 +185,7 @@ aside p {
   display: grid;
   place-items: center;
   color: #eee;
-}
-.pair > span + span,
-.pane + .pane {
-  box-shadow: inset 1px 0 #ffffff20;
+  background: #131313 url("/grain.svg");
 }
 .pair img,
 .pair video,
@@ -248,7 +249,8 @@ aside p {
 .print .strip {
   grid-area: 1/2/5/3;
   display: grid;
-  gap: 6px;
+  grid-template-rows: repeat(4, var(--frame));
+  gap: var(--gutter);
   overflow: hidden;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -287,7 +289,6 @@ aside p {
   .booth {
     --w: min(100vw - 54px, max(180px, 32svh), 310px);
     grid-template-columns: var(--w);
-    grid-template-rows: repeat(4, calc(var(--w) / 2));
     width: var(--w);
     margin-top: 58px;
     position: relative;

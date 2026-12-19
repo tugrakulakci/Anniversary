@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { test, expect } from "@playwright/test";
 test("İki rol ve tekrar çekim", async ({ page: owner, browser }) => {
   let page = owner;
@@ -97,6 +98,11 @@ test("İki rol ve tekrar çekim", async ({ page: owner, browser }) => {
   expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([
     1920, 4020,
   ]);
+  const center = await sharp(bytes)
+    .extract({ left: 950, top: 60, width: 20, height: 3660 })
+    .raw()
+    .toBuffer();
+  expect(center.every((value) => value === 255)).toBe(true);
   await click("Mektubunu aç");
   await expect(page.getByText(/Ayrı yerlerde/)).toBeVisible();
   await page.screenshot({ path: "test-results/mektup.png", fullPage: true });

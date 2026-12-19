@@ -6,9 +6,28 @@ for (const [width, height] of [
 ]) {
   test("Şerit " + width, async ({ page }) => {
     await page.setViewportSize({ width, height });
+    const checkFrames = async () => {
+      const rows = await page.locator(".pair").evaluateAll((pairs) =>
+        pairs.map((pair) => {
+          const [left, right] = Array.from(pair.children, (child) =>
+            child.getBoundingClientRect(),
+          );
+          return {
+            gap: right.left - left.right,
+            ratio: left.width / left.height,
+          };
+        }),
+      );
+      expect(rows).toHaveLength(4);
+      for (const row of rows) {
+        expect(row.gap).toBeCloseTo(6, 1);
+        expect(row.ratio).toBeCloseTo(1, 2);
+      }
+    };
     await page.goto("/");
     await expect(page.locator(".duet-mark path")).toHaveCount(2);
     await expect(page.locator(".wordmark svg")).toBeVisible();
+    await checkFrames();
     await page.screenshot({
       path: "test-results/home" + width + ".png",
       fullPage: true,
@@ -22,6 +41,7 @@ for (const [width, height] of [
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);
+    await checkFrames();
     await page.screenshot({
       path: "test-results/strip" + width + ".png",
       fullPage: true,
