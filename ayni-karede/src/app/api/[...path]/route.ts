@@ -9,6 +9,7 @@ import {
   login,
   ok,
 } from "@/lib/server/auth";
+import { booth, collection } from "@/lib/server/booths";
 export const runtime = "nodejs";
 async function dispatch(req: NextRequest) {
   const { origin } = settings();
@@ -32,7 +33,10 @@ async function dispatch(req: NextRequest) {
   const user = await identity(req);
   if (req.method === "GET" && path === "current" && user.role === "owner")
     return ok({ role: user.role });
-  throw new Failure(404);
+  if (path === "booths") return collection(req.method, user);
+  if (path === "current" && user.role === "guest" && req.method === "GET")
+    return booth(req, "booths/" + user.id, user);
+  return booth(req, path, user);
 }
 async function handle(req: NextRequest) {
   let response: NextResponse;

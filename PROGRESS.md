@@ -107,3 +107,7 @@
 ## 09 · İki ayrı başlangıç parolası ve bağlantıyla davet oturumu ekle
 - İki bağımsız hazırlayan parolası, 12 saatlik imzalı giriş, 15 dakikalık kalıcı deneme sınırı ve sürüme bağlı misafir çerezi eklendi. Misafir için parola istenmez.
 - Lint ve tip kontrolü geçti. Rol ayrımı ve davet yenileme uçtan uca testleri sonraki adımda.
+
+## 10 · Tek kare yüklemeyi ve erişim denetimlerini uygula
+- Konuma göre tek JPEG, işlem kilidi, sürüm ve tekrar denemesi, ayrı taslaklar, davet yenileme, mektup, sona erme ve iptal API’leri eklendi.
+- npm run build ve npm run test:live geçti. Yerel PostgreSQL ve üç ayrı tarayıcı bağlamında rol, 3/7 kareyle kilitleme reddi, 8 kayıt, eski oturum iptali, süre ve erişim kontrol edildi.
