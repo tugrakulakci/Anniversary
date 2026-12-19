@@ -49,6 +49,8 @@ async function handle(req: NextRequest) {
       { error: true },
       { status: error instanceof Failure ? error.status : 503 },
     );
+    if (req.nextUrl.pathname === "/api/owner/login" && response.status === 401)
+      clear(response, "owner");
     if (
       req.nextUrl.pathname === "/api/invite/exchange" &&
       response.status === 403

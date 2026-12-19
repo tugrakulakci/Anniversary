@@ -78,12 +78,18 @@ export function Live({ role }: { role: Role }) {
     copy(false);
     if (owner) {
       try {
+        if (invite.current !== null) {
+          await api(role, "owner/login", "POST", invite.current);
+          invite.current = null;
+        }
         const items = await (await api(role, "booths")).json();
         setList(items);
         setCurrent(undefined);
         setLogin(false);
       } catch (err) {
         if (err instanceof RequestError && err.code === 401) {
+          if (invite.current !== null)
+            setError("Başlangıç bağlantısı geçersiz.");
           setLogin(true);
           setList(undefined);
           setCurrent(undefined);
@@ -102,7 +108,7 @@ export function Live({ role }: { role: Role }) {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    if (!owner && location.hash) {
+    if (location.hash) {
       invite.current = location.hash.slice(1);
       history.replaceState(null, "", location.pathname);
     }
@@ -159,37 +165,10 @@ export function Live({ role }: { role: Role }) {
       <section className="access">
         <BoothHeader />
         {login ? (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const password = String(
-                new FormData(e.currentTarget).get("password"),
-              );
-              void run(async () => {
-                try {
-                  await api(role, "owner/login", "POST", password);
-                } catch (err) {
-                  if (err instanceof RequestError && err.code === 401) {
-                    setError("Parola hatalı.");
-                    return;
-                  }
-                  throw err;
-                }
-                await enter();
-              });
-            }}
-          >
-            <label>
-              Parolan
-              <input
-                required
-                name="password"
-                type="password"
-                autoComplete="current-password"
-              />
-            </label>
-            <button disabled={busy}>Giriş yap</button>
-          </form>
+          <p>
+            Şeritlerini görmek veya yeni bir şerit başlatmak için kişisel
+            başlangıç bağlantını aç.
+          </p>
         ) : list ? (
           <>
             <button

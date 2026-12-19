@@ -138,3 +138,7 @@
 - Geçti — iki giriş parolası, başkasının taslağına erişimin reddi, 4 + 4 sentetik JPEG, parolasız bağlantı, davetlinin yenilemeden sonra kaldığı yerden devam etmesi, iki ekranda sonuç, 1920 × 4020 PNG indirme. Test şeridi iptal edildi ve davetli erişimi kapandı.
 - Yerelde geçti — 5 birim testi, PostgreSQL şeması ve uygulama rolü, üretim derlemesi ile ters yönde başlatma, giriş sayacı, davet yenileme, temizlik ve 10 demo tarayıcı testi. Lint ve tip kontrolü geçti.
 - Denenmedi — fiziksel telefonlar ve zamanlanmış görevin canlıda ilk otomatik çalışması. Gerçek fotoğraf veya davet kullanılmadı. Test dosyalarının fiziksel temizliği zamanlanmış göreve bırakıldı.
+
+## 16 · Özel başlangıç bağlantısıyla parolasız giriş
+- Kişisel bağlantı ilgili şerit listesini açar. Adres çubuğundan erişim anahtarı temizlenir. Başlangıç adresleri yalnızca Git dışında tutulan kişisel dosyalarda yer alır.
+- Tip kontrolü, lint, derleme ve iki tarayıcıda üretim akışı yerel PostgreSQL ile geçti.

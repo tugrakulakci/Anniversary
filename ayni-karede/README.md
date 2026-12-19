@@ -38,7 +38,7 @@ Yalnızca geliştirme sunucusunda BOOTH_MODE=demo ile çalışır. Bağlantı ol
 
 ## İki kişiyle kullanım
 
-[Duet’i açın](https://duet-anniversary.vercel.app/). Her iki kişi de kendisine ait başlangıç parolasıyla kendi şeritlerini görür. **Yeni şerit başlat** ile sol tarafı hazırlayın. Her **Bunu kullan** onayı tek kareyi kaydeder. Sayfayı yenilediğinizde taslağınızı seçebilirsiniz.
+[Duet’i açın](https://duet-anniversary.vercel.app/). Her kişi kendi özel başlangıç bağlantısını açarak şeritlerine erişir. Bağlantı /hazirla# ile başlar ve kişiye ait erişim anahtarıyla biter. Bu adresi saklayın. Fotoğraf paylaşmak için şeritten oluşturulan davet adresini gönderin. **Yeni şerit başlat** ile sol tarafı hazırlayın. Her **Bunu kullan** onayı tek kareyi kaydeder. Sayfayı yenilediğinizde taslağınızı seçebilirsiniz.
 
 İsimleri ve tarihi son kontrolde belirleyin. **Bağlantı oluştur** ve **Bağlantıyı kopyala** ile adresi yalnızca katılmasını istediğiniz kişiye iletin. Bağlantıyı bilen herkes parola olmadan fotoğrafları görebilir, sağ tarafı düzenleyip şeridi tamamlayabilir ve sonrasında mektubu görebilir. Bir davet aynı tarayıcıda daha önce açılan davet oturumunun yerini alır. Eski bir şeride dönmek için o şeridin bağlantısını tekrar açın.
 

@@ -14,20 +14,18 @@ export async function checkUI(browser, origin, password) {
     .jpeg()
     .toBuffer();
   async function upload(p) {
-    await p
-      .locator("input[type=file]")
-      .setInputFiles({
-        name: "test.jpg",
-        mimeType: "image/jpeg",
-        buffer: photo,
-      });
+    await p.locator("input[type=file]").setInputFiles({
+      name: "test.jpg",
+      mimeType: "image/jpeg",
+      buffer: photo,
+    });
     await click(p, "Kırpmayı onayla");
     await click(p, "Bunu kullan");
     await p.getByText("Kaydediliyor…").waitFor({ state: "hidden" });
   }
   await page.goto(origin);
-  await page.getByLabel("Parolan").fill(password);
-  await click(page, "Giriş yap");
+  assert.equal(await page.locator('input[type="password"]').count(), 0);
+  await page.goto(origin + "/hazirla#" + password);
   await click(page, "Yeni şerit başlat");
   await upload(page);
   await page.getByText("02 / 04").waitFor();
