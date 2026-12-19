@@ -1,5 +1,13 @@
 import "server-only";
-import { Pool, type PoolClient } from "pg";
+import { Pool, type QueryResultRow } from "pg";
+import { snapshot } from "./snapshot";
+export type Connection = {
+  sqlite: boolean;
+  query: (
+    statement: string,
+    values?: unknown[],
+  ) => Promise<{ rows: QueryResultRow[]; rowCount: number | null }>;
+};
 
 export function settings() {
   const {
@@ -14,7 +22,11 @@ export function settings() {
   if (
     process.env.BOOTH_MODE !== "live" ||
     !origin ||
-    !database ||
+    (!database &&
+      !(
+        process.env.BOOTH_STORAGE === "private-blob" &&
+        process.env.BLOB_READ_WRITE_TOKEN
+      )) ||
     !secret ||
     !cron ||
     !password ||
@@ -23,7 +35,7 @@ export function settings() {
     new URL(origin).origin !== origin ||
     (!origin.startsWith("https://") &&
       !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) ||
-    new URL(database).username !== "booth_app" ||
+    (database && new URL(database).username !== "booth_app") ||
     secret.length < 32 ||
     cron.length < 32 ||
     password.length < 12 ||
@@ -43,7 +55,8 @@ export function settings() {
 }
 
 let pool: Pool | undefined;
-export async function transaction<T>(action: (db: PoolClient) => Promise<T>) {
+export async function transaction<T>(action: (db: Connection) => Promise<T>) {
+  if (!settings().database) return snapshot(action);
   if (!pool) {
     pool = new Pool({
       connectionString: settings().database,
@@ -58,7 +71,10 @@ export async function transaction<T>(action: (db: PoolClient) => Promise<T>) {
   let discard = false;
   try {
     await db.query("BEGIN");
-    const result = await action(db);
+    const result = await action({
+      sqlite: false,
+      query: (sql, values) => db.query(sql, values),
+    });
     await db.query("COMMIT");
     return result;
   } catch (e) {

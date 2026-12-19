@@ -71,10 +71,10 @@ export async function login(req: NextRequest) {
     const {
       rows: [attempt],
     } = await db.query(
-      `insert into booth_attempts values($1,1,now()+interval '15 minutes')
+      `insert into booth_attempts values($1,1,$2)
  on conflict(fingerprint) do update set failures=case when booth_attempts.until_at<=now() then 1 else booth_attempts.failures+1 end,
  until_at=case when booth_attempts.until_at<=now() then excluded.until_at else booth_attempts.until_at end returning failures`,
-      [fingerprint],
+      [fingerprint, new Date(Date.now() + 900000).toISOString()],
     );
     if (attempt.failures > 5) return -1;
     const first = same(input, password),
@@ -104,7 +104,7 @@ export async function exchange(req: NextRequest) {
   check(row, 403);
   const ttl = Math.min(
     86400,
-    Math.floor((row.expires_at.getTime() - Date.now()) / 1000),
+    Math.floor((new Date(row.expires_at).getTime() - Date.now()) / 1000),
   );
   check(ttl > 0, 403);
   return sign(

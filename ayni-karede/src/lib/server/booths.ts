@@ -1,3 +1,5 @@
+import { storePhoto, fetchPhoto } from "./snapshot";
+import { randomUUID } from "node:crypto";
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
@@ -7,9 +9,9 @@ import { settings, transaction } from "./database";
 import { check, Failure, hash, ok, type Identity } from "./auth";
 
 const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
-const active = "status <> 'revoked' and expires_at>clock_timestamp()";
+const active = "status <> 'revoked' and expires_at>now()";
 const summary =
-  "id,status,revision::int,created_at,expires_at,gift->>'names' as names,gift->>'date' as date";
+  "id,status,cast(revision as integer) as revision,created_at,expires_at,gift->>'names' as names,gift->>'date' as date";
 function gift(person: number) {
   const {
     OWNER_NAME,
@@ -53,8 +55,13 @@ export async function collection(method: string, user: Identity) {
     const {
       rows: [row],
     } = await db.query(
-      "insert into booth_sessions(creator,expires_at,gift) values($1, now()+$2::int * interval '1 day',$3) returning id",
-      [user.person, days, gift(user.person)],
+      "insert into booth_sessions(creator,expires_at,gift,id) values($1,$2,$3,$4) returning id",
+      [
+        user.person,
+        new Date(Date.now() + days * 86400000).toISOString(),
+        gift(user.person),
+        randomUUID(),
+      ],
     );
     return ok(row);
   });
@@ -103,6 +110,10 @@ export async function booth(req: NextRequest, path: string, user: Identity) {
   const requestId = req.headers.get("x-request-id");
   const put = method === "PUT" && /^photos\/[1-4]$/.test(action);
   const jpeg = put ? await encode(req) : null;
+  const form =
+    method === "POST" && action === "invite" && owner
+      ? await req.formData().catch(() => null)
+      : null;
   return transaction(async (db) => {
     const {
       rows: [row],
@@ -111,7 +122,7 @@ export async function booth(req: NextRequest, path: string, user: Identity) {
         summary +
         ",creator,invite_version from booth_sessions where id=$1 and " +
         active +
-        (write ? " for update" : " for share"),
+        (db.sqlite ? "" : write ? " for update" : " for share"),
       [id],
     );
     check(row, 404);
@@ -130,7 +141,7 @@ export async function booth(req: NextRequest, path: string, user: Identity) {
         "select gift->'message' as message from booth_sessions where id=$1",
         [id],
       );
-      return ok(letter.message);
+      return ok(db.sqlite ? JSON.parse(letter.message) : letter.message);
     }
     if (!write && /^photos\/(left|right)\/[1-4]$/.test(action)) {
       check(!owner || rest[1] === "left" || complete, 403);
@@ -141,9 +152,12 @@ export async function booth(req: NextRequest, path: string, user: Identity) {
         [id, rest[1], rest[2]],
       );
       check(photo, 404);
-      return new NextResponse(new Uint8Array(photo.jpeg), {
-        headers: { "Content-Type": "image/jpeg" },
-      });
+      return new NextResponse(
+        new Uint8Array(db.sqlite ? await fetchPhoto(photo.jpeg) : photo.jpeg),
+        {
+          headers: { "Content-Type": "image/jpeg" },
+        },
+      );
     }
     const { rows } = await db.query(
       "select side, position, request_id from booth_photos where session_id=$1 order by position",
@@ -188,7 +202,13 @@ export async function booth(req: NextRequest, path: string, user: Identity) {
       await db.query(
         `insert into booth_photos(session_id,side,position,jpeg,request_id) values($1,$2,$3,$4,$5)
  on conflict(session_id,side,position) do update set jpeg=excluded.jpeg,request_id=excluded.request_id,created_at=now()`,
-        [id, side, rest[1], jpeg, requestId],
+        [
+          id,
+          side,
+          rest[1],
+          db.sqlite ? await storePhoto(jpeg!, row.expires_at) : jpeg,
+          requestId,
+        ],
       );
       await db.query(
         "update booth_sessions set revision=revision+1 where id=$1",
@@ -203,7 +223,7 @@ export async function booth(req: NextRequest, path: string, user: Identity) {
       const key = randomBytes(32).toString("base64url");
       let frozen;
       if (first) {
-        const data = await req.formData().catch(() => null);
+        const data = form;
         check(data);
         try {
           const caption = readCaption(data);
@@ -217,7 +237,7 @@ export async function booth(req: NextRequest, path: string, user: Identity) {
         }
       }
       await db.query(
-        `update booth_sessions set status=case when status='draft' then 'invited' else status end,invite_hash=$2,invite_version=invite_version+1,revision=revision+1,gift=coalesce($3::jsonb,gift) where id=$1`,
+        `update booth_sessions set status=case when status='draft' then 'invited' else status end,invite_hash=$2,invite_version=invite_version+1,revision=revision+1,gift=coalesce($3,gift) where id=$1`,
         [id, hash(key), frozen ?? null],
       );
       return ok({
