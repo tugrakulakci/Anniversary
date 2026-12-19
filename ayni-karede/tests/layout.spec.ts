@@ -64,3 +64,33 @@ for (const [width, height] of [
     await checkFrames(1);
   });
 }
+
+for (const [width, height] of [
+  [360, 640],
+  [1440, 900],
+]) {
+  test("Baskı ve boş tarih " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/davet?ornek=1");
+    for (let i = 0; i < 4; i++) {
+      await page.getByText("Örnek kare").click();
+      await page.getByText("Bunu kullan").click();
+    }
+    await page.getByText("Şeridi tamamla").click();
+    const sheet = page.getByAltText("Dört karelik fotoğraf şeridi · İkimiz", {
+      exact: true,
+    });
+    await expect(sheet).toBeVisible();
+    await page.mouse.move(0, 0);
+    const box = await sheet.boundingBox();
+    expect(box!.width / box!.height).toBeCloseTo(1920 / 4020, 2);
+    expect(box!.x + box!.width / 2).toBeCloseTo(width / 2, 0);
+    await expect(page.getByText("Şeridi kaydet")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText("Başa dön")).toBeInViewport({ ratio: 1 });
+    await page.screenshot({
+      path: "test-results/baski" + width + ".png",
+      fullPage: true,
+    });
+  });
+}

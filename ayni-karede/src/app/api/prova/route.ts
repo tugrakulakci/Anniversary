@@ -1,8 +1,9 @@
+import { readCaption, type Caption } from "@/lib/booth/caption";
 import { randomBytes, createHash } from "node:crypto";
 import sharp from "sharp";
 
 export const runtime = "nodejs";
-type Entry = { left: Blob[]; right?: Blob[]; owner: string };
+type Entry = { caption: Caption; left: Blob[]; right?: Blob[]; owner: string };
 const sessions = new Map<string, Entry>();
 const headers = { "Cache-Control": "private, no-store" };
 const token = () => randomBytes(32).toString("base64url");
@@ -26,7 +27,7 @@ async function readPhotos(request: Request) {
     const jpeg = await image.grayscale().jpeg({ quality: 88 }).toBuffer();
     photos.push(new Blob([new Uint8Array(jpeg)], { type: "image/jpeg" }));
   }
-  return photos;
+  return { photos, caption: readCaption(data) };
 }
 export async function POST(request: Request) {
   if (
@@ -53,7 +54,11 @@ export async function POST(request: Request) {
     const guest = token(),
       owner = token(),
       key = hash(guest);
-    sessions.set(key, { left, owner: hash(owner) });
+    sessions.set(key, {
+      left: left.photos,
+      caption: left.caption,
+      owner: hash(owner),
+    });
     setTimeout(() => sessions.delete(key), 3600000).unref();
     return Response.json({ guest, owner }, { headers });
   }
@@ -65,7 +70,7 @@ export async function POST(request: Request) {
     const right = await readPhotos(request).catch(() => null);
     if (!right) return fail(400);
     if (!sessions.has(key) || entry.right) return fail(409);
-    entry.right = right;
+    entry.right = right.photos;
     return new Response(null, { status: 204, headers });
   }
   if (action === "poll") {
@@ -74,6 +79,8 @@ export async function POST(request: Request) {
     if (!entry.right) return new Response(null, { status: 204, headers });
   } else if (action !== "open") return fail(400);
   const data = new FormData();
+  data.set("names", entry.caption.names);
+  data.set("date", entry.caption.date);
   for (const p of entry.left) data.append("left", p);
   for (const p of entry.right ?? []) data.append("right", p);
   return new Response(data, { headers });

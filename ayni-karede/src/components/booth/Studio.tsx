@@ -72,6 +72,7 @@ export function Studio({
     motionBack.onfinish = cleanup;
     motionBack.oncancel = cleanup;
   }, [strip]);
+  const [caption, setCaption] = useState(strip.caption);
   const [index, select] = useState(0);
   const [locked, setLocked] = useState(false);
   const side = strip.phase === "draft" ? "left" : "right";
@@ -97,11 +98,15 @@ export function Studio({
     setError("");
     try {
       if (side === "left") {
-        const response = await exchange("create", "", strip.left);
+        const response = await exchange("create", {
+          photos: strip.left,
+          caption,
+        });
         setAccess(await response.json());
-        setStrip(booth.invite());
+        setStrip(booth.invite(caption));
       } else {
-        if (guestKey) await exchange("finish", guestKey, strip.right);
+        if (guestKey)
+          await exchange("finish", { guest: guestKey, photos: strip.right });
         setStrip(booth.complete());
       }
     } catch (e) {
@@ -125,7 +130,9 @@ export function Studio({
           }
           setAccess(undefined);
           booth.remove();
-          setStrip(booth.create());
+          const empty = booth.create();
+          setStrip(empty);
+          setCaption(empty.caption);
 
           select(0);
         }}
@@ -189,6 +196,36 @@ export function Studio({
                 Değiştirmek istediğin kareye dokun. Onaydan sonra şerit
                 kilitlenir.
               </p>
+              {side === "left" && (
+                <details className="caption-settings">
+                  <summary>İsimler ve tarih</summary>
+                  <label>
+                    İsimler
+                    <input
+                      type="text"
+                      maxLength={60}
+                      placeholder="İkimiz"
+                      disabled={locked}
+                      value={caption.names}
+                      onChange={(e) =>
+                        setCaption({ ...caption, names: e.target.value })
+                      }
+                    />
+                  </label>
+                  <label>
+                    Tarih
+                    <input
+                      type="date"
+                      max="9999-12-31"
+                      disabled={locked}
+                      value={caption.date}
+                      onChange={(e) =>
+                        setCaption({ ...caption, date: e.target.value })
+                      }
+                    />
+                  </label>
+                </details>
+              )}
               {error && <p role="alert">{error}</p>}
               <button disabled={locked} onClick={finish}>
                 {locked

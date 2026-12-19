@@ -23,12 +23,7 @@ export function Invitation({
       if (!active) return;
       try {
         if (!document.hidden) {
-          const response = await exchange(
-            "poll",
-            access.guest,
-            undefined,
-            access.owner,
-          );
+          const response = await exchange("poll", access);
           if (response.status === 200) {
             const booth = await restore(response);
             if (active) onResult(booth.status());

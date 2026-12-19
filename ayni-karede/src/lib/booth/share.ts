@@ -1,15 +1,28 @@
+import { readCaption, type Caption } from "./caption";
 import { demo, type Strip } from "./session";
 export type Access = { guest: string; owner: string };
 export async function exchange(
   action: "create" | "open" | "finish" | "poll",
-  guest = "",
-  photos?: Strip["left"],
-  owner = "",
+  {
+    guest = "",
+    photos,
+    owner = "",
+    caption,
+  }: {
+    guest?: string;
+    photos?: Strip["left"];
+    owner?: string;
+    caption?: Caption;
+  } = {},
 ) {
   const body = photos ? new FormData() : undefined;
   for (const photo of photos ?? []) {
     if (!photo) throw Error();
     body!.append("photo", photo);
+  }
+  if (body && caption) {
+    body.set("names", caption.names.trim());
+    body.set("date", caption.date);
   }
   const response = await fetch("/api/prova", {
     method: "POST",
@@ -31,7 +44,7 @@ export async function restore(response: Response) {
       await booth.save(side, i, file);
     }
     if (side === "left") {
-      booth.invite();
+      booth.invite(readCaption(data));
       booth.open();
     } else booth.complete();
   }

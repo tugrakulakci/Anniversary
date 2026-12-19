@@ -16,7 +16,7 @@ export function Preview() {
     if (key.current) history.replaceState(null, "", location.pathname);
     const guest = key.current;
     async function preview() {
-      if (guest) return restore(await exchange("open", guest));
+      if (guest) return restore(await exchange("open", { guest }));
       if (location.search !== "?ornek=1") throw Error();
       const booth = demo();
       for (let i = 0; i < 4; i++)

@@ -46,6 +46,9 @@ test("İki rol ve tekrar çekim", async ({ page: owner, browser }) => {
     await expect(page.locator("button.pair")).toHaveCount(4);
     await expect(page.getByText(/Ayrı yerlerde/)).toHaveCount(0);
     if (side === "left") {
+      await page.getByText("İsimler ve tarih").click();
+      await page.getByLabel("İsimler", { exact: true }).fill("Deniz & Ekin");
+      await page.getByLabel("Tarih", { exact: true }).fill("2024-02-29");
       await click("Bağlantı oluştur");
       await expect(page.getByText("Yeni sekmede aç")).toBeVisible();
       await click("Bağlantıyı kopyala");
@@ -73,22 +76,22 @@ test("İki rol ve tekrar çekim", async ({ page: owner, browser }) => {
     }
   }
   await expect(page.getByText("İkimiz")).toBeVisible();
-  await expect(page.locator(".strip img")).toHaveCount(8);
-  for (const pair of await page.locator(".strip .pair").all()) {
-    await expect(pair).toHaveCSS("column-gap", "0px");
-  }
-  expect(
-    await page
-      .locator(".strip img")
-      .evaluateAll((imgs) => imgs.map((img) => img.getAttribute("alt"))),
-  ).toEqual(["L1", "R1", "L2", "R2", "L3", "R3", "L4", "R4"]);
+  const title = "Dört karelik fotoğraf şeridi · Deniz & Ekin · 29.02.2024";
+  await expect(page.getByAltText(title)).toBeVisible();
+  await expect(page.getByAltText(title)).toHaveCSS("animation-name", "none");
+  const thumbnail = page.getByAltText(title);
+  expect(await thumbnail.getAttribute("src")).toBe(
+    await page.getByText("Şeridi kaydet").getAttribute("href"),
+  );
   await expect(guest.locator(".first-half")).toHaveCSS(
     "animation-name",
     "none",
   );
+  await guest.mouse.move(0, 0);
   await guest.screenshot({ path: "test-results/final.png", fullPage: true });
   await owner.bringToFront();
-  await expect(owner.locator(".strip img")).toHaveCount(8, { timeout: 12000 });
+  await expect(owner.getByAltText(title)).toBeVisible({ timeout: 12000 });
+  await expect(owner.getByAltText(title)).toHaveCSS("animation-name", "print");
   await expect(owner.locator(".first-half")).toHaveCSS(
     "animation-name",
     "join",
@@ -105,7 +108,7 @@ test("İki rol ve tekrar çekim", async ({ page: owner, browser }) => {
   await guest.bringToFront();
   const [file] = await Promise.all([
     page.waitForEvent("download"),
-    click("Şeridi kaydet"),
+    page.getByRole("link", { name: "Şeridi kaydet" }).click(),
   ]);
   expect(file.suggestedFilename()).toBe("duet.png");
   const bytes = await (
@@ -114,6 +117,25 @@ test("İki rol ve tekrar çekim", async ({ page: owner, browser }) => {
   expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([
     1920, 4020,
   ]);
+  await expect(page.getByRole("status")).toContainText("İndirme");
+  const pixels = await sharp(bytes).greyscale().raw().toBuffer();
+  for (let i = 0; i < 4; i++) {
+    const offset = 1920 * (160 + 920 * i);
+    expect(Math.abs(pixels[offset + 130] - (155 + i * 19))).toBeLessThan(4);
+    expect(Math.abs(pixels[offset + 1030] - (220 - i * 16))).toBeLessThan(4);
+  }
+  for (const [left, top, width, height] of [
+    [60, 3750, 1400, 130],
+    [60, 3890, 600, 100],
+    [1620, 3810, 250, 120],
+  ]) {
+    const label = await sharp(bytes)
+      .extract({ left, top, width, height })
+      .greyscale()
+      .raw()
+      .toBuffer();
+    expect(label.some((value) => value < 100)).toBe(true);
+  }
   const center = await sharp(bytes)
     .extract({ left: 959, top: 60, width: 2, height: 3660 })
     .greyscale()
@@ -135,6 +157,7 @@ test("İki rol ve tekrar çekim", async ({ page: owner, browser }) => {
   await expect(page.getByText(/Ayrı yerlerde/)).toBeVisible();
   await page.screenshot({ path: "test-results/mektup.png", fullPage: true });
   await click("Şeride dön");
+  await expect(page.getByAltText(title)).toHaveCSS("animation-name", "none");
   await click("Başa dön");
   await expect(page.getByText("01 / 04")).toBeVisible();
   await sample();

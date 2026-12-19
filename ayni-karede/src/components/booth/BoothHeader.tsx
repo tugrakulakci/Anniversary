@@ -1,3 +1,4 @@
+import { wordmark } from "@/lib/booth/wordmark";
 type Props = {
   title?: string;
   current?: number;
@@ -24,13 +25,9 @@ export function BoothHeader({ title, current, frames }: Props) {
         <h1 className="wordmark">
           <span className="sr-only">Duet</span>
           <svg viewBox="0 0 182 81" aria-hidden="true" fill="currentColor">
-            <path
-              fillRule="evenodd"
-              d="M0 1H21Q44 1 44 24V57Q44 80 21 80H0ZM17 16V65H21Q27 65 27 57V24Q27 16 21 16Z"
-            />
-            <path d="M48 1H65V59Q65 66 70 66Q75 66 75 59V1H92V59Q92 81 70 81Q48 81 48 59Z" />
-            <path d="M97 1H136V16H114V32H133V47H114V65H136V80H97Z" />
-            <path d="M139 1H182V16H169V80H152V16H139Z" />
+            {wordmark.map((d) => (
+              <path key={d} fillRule="evenodd" d={d} />
+            ))}
           </svg>
         </h1>
       )}

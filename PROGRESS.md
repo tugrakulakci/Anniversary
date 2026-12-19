@@ -90,3 +90,8 @@
 ## 09 · Duet tipografisini, boşlukları ve işlem bildirimlerini güncelle
 - Inter, Barlow Condensed, IBM Plex Mono ve Cormorant Garamond uygulamayla birlikte sunuluyor. Masaüstü şeridi 900 px yükseklikte 360 px genişliğe çıkarıldı. Bağlantı kopyalama ve geçici çekim uyarıları eklendi.
 - Tip kontrolü, lint ve 8 Chrome testi geçti. Kopyalama bildirimi taklit edilmiş panoyla, yeniden yükleme uyarısı gerçek tarayıcı diyaloğuyla doğrulandı.
+
+## 10 · Şeride isim, tarih ve Duet imzası ekle
+- İlk kişi son kontrolde isimleri ve tarihi isteğe bağlı olarak ekleyebiliyor. Bu bilgiler iki oturuma ve PNG çıktısına aktarılıyor. Tarih boşsa gösterilmiyor. İsimsiz şeritlerde “İkimiz” yazıyor.
+- Baskı animasyonu görüntü hazır olduğunda başlıyor ve hareket azaltma tercihini izliyor. Ekranda gösterilen 1920 × 4020 piksel PNG kaydedilebiliyor veya tam boy açılabiliyor. Küçük ekranda üç sonuç düğmesi de görünür durumda.
+- Derleme, lint, tip kontrolü, 4 birim ve 10 Chrome testi geçti. İki oturum, 8 fotoğrafın sırası, orta birleşim, baskı alt yazıları, tarihli ve tarihsiz görünüm kontrol edildi. Prova hâlâ yerel sunucuyla sınırlı.

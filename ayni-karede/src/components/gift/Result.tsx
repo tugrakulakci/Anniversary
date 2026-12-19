@@ -1,9 +1,9 @@
 import { BoothHeader } from "@/components/booth/BoothHeader";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { story } from "@/lib/booth/story";
-import { Picture } from "../booth/Capture";
+import { formatDate } from "@/lib/booth/caption";
 import type { Strip } from "@/lib/booth/session";
-import { download } from "@/lib/booth/download";
+import { printStrip } from "@/lib/booth/download";
 
 export function Result({
   strip,
@@ -13,55 +13,107 @@ export function Result({
   restart: () => void;
 }) {
   const [letter, show] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [printed, setPrinted] = useState(false);
+  const [url, setUrl] = useState("");
   const [failed, fail] = useState(false);
+  const [attempt, retry] = useState(0);
+  const [requested, setRequested] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    let objectUrl = "";
+    async function prepare() {
+      const blob = await printStrip(strip, controller.signal);
+      if (controller.signal.aborted) return;
+      objectUrl = URL.createObjectURL(blob);
+      const photo = new Image();
+      photo.src = objectUrl;
+      await photo.decode();
+      if (!controller.signal.aborted) setUrl(objectUrl);
+    }
+    prepare().catch(() => {
+      if (!controller.signal.aborted) fail(true);
+    });
+    return () => {
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [strip, attempt]);
+
   if (strip.phase !== "completed") return null;
-  return letter ? (
-    <section>
-      <article className="letter">
-        <h1>{story.salutation},</h1>
-        <p>{story.letter}</p>
-        <footer>{story.owner}</footer>
-      </article>
-      <button onClick={() => show(false)}>Şeride dön</button>
-    </section>
-  ) : (
-    <section className="booth print">
+  if (letter)
+    return (
+      <section>
+        <article className="letter">
+          <h1>{story.salutation},</h1>
+          <p>{story.letter}</p>
+          <footer>{story.owner}</footer>
+        </article>
+        <button onClick={() => show(false)}>Şeride dön</button>
+      </section>
+    );
+  const caption = [strip.caption.names, formatDate(strip.caption.date)]
+    .filter(Boolean)
+    .join(" · ");
+  return (
+    <section className="booth print" data-printing={!!url && !printed}>
       <BoothHeader title="İkimiz" />
       <div className="strip">
-        {strip.left.map((photo, i) => (
-          <div key={i} className="pair" style={{ gridColumn: 1 }}>
-            <span>
-              <Picture photo={photo!} alt={"L" + (i + 1)} />
-            </span>
-            <span>
-              <Picture photo={strip.right[i]!} alt={"R" + (i + 1)} />
-            </span>
+        {url ? (
+          <img
+            src={url}
+            alt={"Dört karelik fotoğraf şeridi · " + caption}
+            width={1920}
+            height={4020}
+            onAnimationEnd={() => setPrinted(true)}
+          />
+        ) : failed ? (
+          <div role="alert">
+            <p>Şerit hazırlanamadı.</p>
+            <button
+              onClick={() => {
+                fail(false);
+                retry((n) => n + 1);
+              }}
+            >
+              Tekrar dene
+            </button>
           </div>
-        ))}
+        ) : (
+          <p role="status">Fotoğraflarımız hazırlanıyor…</p>
+        )}
       </div>
       <aside>
+        {url ? (
+          <a
+            className="download"
+            href={url}
+            download="duet.png"
+            onClick={() => setRequested(true)}
+          >
+            Şeridi kaydet
+          </a>
+        ) : (
+          <button disabled>Şeridi kaydet</button>
+        )}
+        {requested && url && (
+          <p className="feedback" role="status">
+            İndirme istendi. Dosya görünmüyorsa{" "}
+            <a href={url} target="_blank" rel="noreferrer">
+              tam boy aç
+            </a>
+            .
+          </p>
+        )}
         <button
-          disabled={saving}
-          onClick={async () => {
-            fail(false);
-            setSaving(true);
-            try {
-              await download(strip);
-            } catch {
-              fail(true);
-            } finally {
-              setSaving(false);
-            }
+          className="plain"
+          onClick={() => {
+            if (url) setPrinted(true);
+            show(true);
           }}
         >
-          {saving ? "Hazırlanıyor…" : "Şeridi kaydet"}
-        </button>
-        {failed && <p role="alert">İndirme hazırlanamadı. Tekrar dene.</p>}
-        <button className="plain" onClick={() => show(true)}>
           Mektubunu aç
         </button>
-        <button className="plain" onClick={restart}>
+        <button className="quiet" onClick={restart}>
           Başa dön
         </button>
       </aside>
