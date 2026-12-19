@@ -6,7 +6,7 @@ for (const [width, height] of [
 ]) {
   test("Şerit " + width, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    const checkFrames = async () => {
+    const checkFrames = async (joined = 0) => {
       const rows = await page.locator(".pair").evaluateAll((pairs) =>
         pairs.map((pair) => {
           const [left, right] = Array.from(pair.children, (child) =>
@@ -19,8 +19,8 @@ for (const [width, height] of [
         }),
       );
       expect(rows).toHaveLength(4);
-      for (const row of rows) {
-        expect(row.gap).toBeCloseTo(6, 1);
+      for (const [index, row] of rows.entries()) {
+        expect(row.gap).toBeCloseTo(index < joined ? 0 : 6, 1);
         expect(row.ratio).toBeCloseTo(1, 2);
       }
     };
@@ -46,5 +46,14 @@ for (const [width, height] of [
       path: "test-results/strip" + width + ".png",
       fullPage: true,
     });
+    await page.getByText("Örnek kare").click();
+    await expect(page.getByAltText("Çekilen poz")).toBeVisible();
+    await checkFrames(1);
+    await page.getByText("Tekrar çek").click();
+    await checkFrames();
+    await page.getByText("Örnek kare").click();
+    await page.getByText("Bunu kullan").click();
+    await expect(page.getByText("02 / 04")).toBeVisible();
+    await checkFrames(1);
   });
 }

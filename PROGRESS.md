@@ -77,3 +77,8 @@
 ## Tasarım revizyonu 06 — Ayrı kareler
 - Çekim öncesi, çekim, kontrol ve sonuç ekranlarında sütunlar arasına satır aralığıyla aynı 6 px beyaz boşluk eklendi. PNG çıktısında iki sütun arasında 20 px boşluk var.
 - Üç ekran boyutunda boş ve kısmen dolu karelerin oranı ve aralığı, ayrıca PNG merkezindeki beyaz pikseller kontrol edildi. npm run typecheck, npm run lint, 3 birim ve 8 Chrome testi geçti.
+
+## Tasarım revizyonu 07 — Tamamlanan kareleri birleştirme
+- Her satırın iki fotoğrafı da çekildiğinde ortadaki boşluk kapanıyor. Boş ve yarım satırlarda 6 px boşluk, tekrar çekimde ve çekim öncesinde korunuyor.
+- PNG'de iki kare 960. piksel sınırında birleşiyor. Satır aralarındaki beyaz boşluklar korunuyor.
+- npm run typecheck, npm run lint, 3 birim testi ve 8 Chrome testi geçti. Üç ekran boyutunda çekim, tekrar çekim ve onay test edildi. PNG'nin orta iki piksel sütunu ve satır araları doğrulandı.

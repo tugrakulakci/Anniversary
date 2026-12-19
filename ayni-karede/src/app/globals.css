@@ -61,11 +61,10 @@ button:disabled:not(.pair) {
 }
 .booth {
   --gutter: 6px;
-  --frame: calc((var(--w) - var(--gutter)) / 2);
   --w: clamp(230px, 36svh, 370px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--w) minmax(0, 1fr);
-  grid-template-rows: repeat(4, var(--frame));
+  grid-template-rows: repeat(4, max-content);
   column-gap: clamp(26px, 7vw, 110px);
   row-gap: var(--gutter);
   align-items: center;
@@ -165,6 +164,7 @@ aside p {
   gap: 10px;
 }
 .pair {
+  --split: var(--gutter);
   place-items: stretch;
   grid-column: 2;
   display: grid;
@@ -173,10 +173,13 @@ aside p {
   border: none;
   border-radius: 0;
   background: white;
-  column-gap: var(--gutter);
-  height: 100%;
+  column-gap: var(--split);
+  height: calc((var(--w) - var(--split)) / 2);
   position: relative;
   overflow: hidden;
+}
+.pair:has(> :first-child > img):has(> :last-child > img) {
+  --split: 0px;
 }
 .pair > span,
 .pane {
@@ -249,7 +252,7 @@ aside p {
 .print .strip {
   grid-area: 1/2/5/3;
   display: grid;
-  grid-template-rows: repeat(4, var(--frame));
+  grid-template-rows: repeat(4, max-content);
   gap: var(--gutter);
   overflow: hidden;
 }

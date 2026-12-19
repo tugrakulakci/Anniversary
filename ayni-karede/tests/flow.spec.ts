@@ -61,6 +61,9 @@ test("İki rol ve tekrar çekim", async ({ page: owner, browser }) => {
   }
   await expect(page.getByText("İkimiz")).toBeVisible();
   await expect(page.locator(".strip img")).toHaveCount(8);
+  for (const pair of await page.locator(".strip .pair").all()) {
+    await expect(pair).toHaveCSS("column-gap", "0px");
+  }
   expect(
     await page
       .locator(".strip img")
@@ -99,10 +102,22 @@ test("İki rol ve tekrar çekim", async ({ page: owner, browser }) => {
     1920, 4020,
   ]);
   const center = await sharp(bytes)
-    .extract({ left: 950, top: 60, width: 20, height: 3660 })
+    .extract({ left: 959, top: 60, width: 2, height: 3660 })
+    .greyscale()
     .raw()
     .toBuffer();
-  expect(center.every((value) => value === 255)).toBe(true);
+  for (let row = 0; row < 4; row++) {
+    const start = row * 920 * 2;
+    const end = start + 900 * 2;
+    expect(center.subarray(start, end).every((value) => value < 255)).toBe(
+      true,
+    );
+    if (row < 3) {
+      expect(
+        center.subarray(end, end + 40).every((value) => value === 255),
+      ).toBe(true);
+    }
+  }
   await click("Mektubunu aç");
   await expect(page.getByText(/Ayrı yerlerde/)).toBeVisible();
   await page.screenshot({ path: "test-results/mektup.png", fullPage: true });
