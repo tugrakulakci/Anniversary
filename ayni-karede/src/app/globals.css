@@ -643,3 +643,69 @@ aside p {
     scale: 1;
   }
 }
+
+.access,
+.access form {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 320px);
+}
+.access header {
+  grid-area: auto;
+  position: static;
+  justify-self: center;
+  width: 160px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.access .duet-mark {
+  width: 38px;
+  margin: 0;
+  flex: none;
+}
+.access .wordmark {
+  width: 110px;
+}
+.access label {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  font-size: 14px;
+}
+.access input {
+  padding: 12px;
+  background: white;
+  border: 1px solid #aaa;
+  border-radius: 8px;
+  width: 100%;
+  font-size: 16px;
+}
+.access button:not(.plain, .quiet),
+.manage button:not(.plain, .quiet) {
+  background: #111;
+  color: white;
+}
+.access small {
+  font-weight: 400;
+}
+.manage {
+  margin-top: 32px;
+  max-width: 420px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: 13px;
+  color: #535353;
+  gap: 4px;
+}
+.manage p {
+  width: 100%;
+  margin-bottom: 4px;
+}
+.manage .quiet {
+  width: auto;
+  font-size: 13px;
+  padding-inline: 8px;
+}

@@ -8,9 +8,11 @@ import { printStrip } from "@/lib/booth/download";
 export function Result({
   strip,
   restart,
+  message,
 }: {
   strip: Strip;
   restart: () => void;
+  message?: import("@/lib/booth/live").Message;
 }) {
   const [letter, show] = useState(false);
   const [printed, setPrinted] = useState(false);
@@ -44,9 +46,9 @@ export function Result({
     return (
       <section>
         <article className="letter">
-          <h1>{story.salutation},</h1>
-          <p>{story.letter}</p>
-          <footer>{story.owner}</footer>
+          <h1>{message?.salutation ?? story.salutation},</h1>
+          <p>{message?.text ?? story.letter}</p>
+          <footer>{message?.author ?? story.owner}</footer>
         </article>
         <button onClick={() => show(false)}>Şeride dön</button>
       </section>

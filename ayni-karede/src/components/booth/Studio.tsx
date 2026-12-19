@@ -1,4 +1,6 @@
 "use client";
+import type { LiveActions } from "@/lib/booth/live";
+
 import { useRouter } from "next/navigation";
 import { BoothHeader } from "@/components/booth/BoothHeader";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -29,10 +31,12 @@ function Row({ strip, i }: { strip: Strip; i: number }) {
 
 export function Studio({
   initial,
+  live,
   guestKey = "",
 }: {
   initial?: ReturnType<typeof demo>;
   guestKey?: string;
+  live?: LiveActions;
 }) {
   const router = useRouter();
   const [booth] = useState(() => initial ?? demo());
@@ -73,12 +77,17 @@ export function Studio({
     motionBack.oncancel = cleanup;
   }, [strip]);
   const [caption, setCaption] = useState(strip.caption);
-  const [index, select] = useState(0);
+  const [index, select] = useState(() =>
+    strip.phase === "invited" || strip.phase === "completed"
+      ? -1
+      : strip[strip.phase === "draft" ? "left" : "right"].indexOf(null),
+  );
   const [locked, setLocked] = useState(false);
   const side = strip.phase === "draft" ? "left" : "right";
   const review = index < 0;
 
   const hasDraft =
+    !live &&
     strip.phase !== "completed" &&
     (strip.phase === "invited" || strip[side].some(Boolean));
   useEffect(() => {
@@ -97,6 +106,7 @@ export function Studio({
     setLocked(true);
     setError("");
     try {
+      if (live) return await live.finish(caption);
       if (side === "left") {
         const response = await exchange("create", {
           photos: strip.left,
@@ -123,7 +133,9 @@ export function Studio({
     return (
       <Result
         strip={strip}
+        message={live?.message}
         restart={() => {
+          if (live) return live.restart();
           if (initial) {
             router.push("/");
             return;
@@ -158,6 +170,7 @@ export function Studio({
             save={async (photo) => {
               setLocked(true);
               try {
+                await live?.save(i + 1, photo);
                 const next = await booth.save(side, i, photo);
                 const from = studio.current
                   ?.querySelector(".viewfinder")
@@ -188,7 +201,9 @@ export function Studio({
       )}
       {review && (
         <aside>
-          {waiting && access ? (
+          {waiting && live ? (
+            live.waiting
+          ) : waiting && access ? (
             <Invitation access={access} onResult={setStrip} />
           ) : (
             <>

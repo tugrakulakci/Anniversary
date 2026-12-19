@@ -23,8 +23,8 @@ const empty = (): Strip => ({
   left: Array(4).fill(null),
   right: Array(4).fill(null),
 });
-export function demo(): Booth {
-  let strip = empty();
+export function demo(initial?: Strip): Booth {
+  let strip = initial ?? empty();
   function transition(from: Phase, phase: Phase) {
     if (
       strip.phase !== from ||

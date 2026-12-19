@@ -1,3 +1,4 @@
+import { checkUI } from "./browser.mjs";
 import { testDatabase } from "./database.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -155,6 +156,7 @@ await testDatabase(async ({ app, env }) => {
         [other.split("/")[1]],
       );
       await call(b, other, 404);
+      await checkUI(browser, origin, env.PARTNER_PASSWORD);
       console.log(
         "İki parola, ayrı taslaklar, sayaç, 8 yükleme, kilit, tekrar, davet yenileme, süre ve silme geçti.",
       );

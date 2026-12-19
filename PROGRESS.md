@@ -111,3 +111,7 @@
 ## 10 · Tek kare yüklemeyi ve erişim denetimlerini uygula
 - Konuma göre tek JPEG, işlem kilidi, sürüm ve tekrar denemesi, ayrı taslaklar, davet yenileme, mektup, sona erme ve iptal API’leri eklendi.
 - npm run build ve npm run test:live geçti. Yerel PostgreSQL ve üç ayrı tarayıcı bağlamında rol, 3/7 kareyle kilitleme reddi, 8 kayıt, eski oturum iptali, süre ve erişim kontrol edildi.
+
+## 11 · Karşılıklı davetleri, devam ekranını ve özel mektubu bağla
+- İki kişi de kendi parolasıyla başlayabiliyor. Bağlantıyı bilen katılabilir. Şerit listesi başlatana özel. Onaylı kareler geri yüklenir. Bağlantı yenileme, silme ve ayrı mektup desteklenir.
+- Üretim derlemesi, lint ve npm run test:live geçti. İkinci parola ile başlatma, iki tarayıcıda sayfa yenileme, devam, sonuç ve silme geçici PostgreSQL ve örnek JPEG ile denendi.

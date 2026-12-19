@@ -1,6 +1,7 @@
 "use client";
 import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { story, samplePhoto, type Side } from "@/lib/booth/story";
+import { RequestError } from "@/lib/booth/live";
 import { render, jpeg } from "@/lib/booth/photo";
 
 export function Picture({ photo, alt }: { photo: Blob; alt: string }) {
@@ -171,8 +172,12 @@ export function Capture({ side, index, left, hasDraft, save }: Props) {
     try {
       await save(photo);
       reset();
-    } catch {
-      setError("Bu kare henüz kaydedilmedi.");
+    } catch (err) {
+      setError(
+        err instanceof RequestError && err.code
+          ? err.message
+          : "Bu kare henüz kaydedilmedi.",
+      );
     } finally {
       busy.current = false;
       setSaving(false);
@@ -359,7 +364,11 @@ export function Capture({ side, index, left, hasDraft, save }: Props) {
           )}
         </div>
         {(photo || (hasDraft && !expanded)) && (
-          <p className="hint">Sayfayı yenilersen çekimlerin silinir.</p>
+          <p className="hint">
+            {photo
+              ? "Yenilersen onaylanmamış kare silinir."
+              : "Sayfayı yenilersen çekimlerin silinir."}
+          </p>
         )}
       </aside>
     </>
