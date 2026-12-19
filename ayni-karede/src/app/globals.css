@@ -246,3 +246,83 @@ button:disabled {
   color: var(--wine);
   margin-top: 16px;
 }
+.kicker {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--wine);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+.note {
+  font-size: 14px;
+  color: #6c6056;
+  margin-top: 20px;
+}
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 760px) 148px;
+  gap: 28px;
+  justify-content: center;
+}
+nav,
+.strip {
+  display: grid;
+  gap: 8px;
+  background: #fffdf9;
+  box-shadow: var(--shadow);
+  padding: 10px;
+  height: max-content;
+}
+nav button,
+.strip div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0;
+  border-radius: 0;
+  position: relative;
+  background: #ede6dc;
+  color: #513f38;
+}
+nav button[aria-current] {
+  outline: 3px solid var(--wine);
+}
+nav button span,
+.strip span {
+  aspect-ratio: 1;
+  min-width: 0;
+}
+nav strong {
+  position: absolute;
+  font-size: 13px;
+  bottom: 0;
+  right: 0;
+  padding: 2px 7px;
+  background: #fffdf9;
+}
+.review nav,
+.strip {
+  width: min(100%, 230px);
+  margin: auto;
+}
+@media (max-width: 760px) {
+  .studio {
+    display: block;
+  }
+  .studio nav {
+    grid-template-columns: repeat(4, 1fr);
+    max-width: 380px;
+    margin: auto;
+  }
+  .studio nav button {
+    min-height: 48px;
+  }
+  .studio nav span {
+    display: none;
+  }
+  .studio nav strong {
+    position: static;
+    grid-column: span 2;
+    background: none;
+    font-size: 16px;
+  }
+}

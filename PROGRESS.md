@@ -30,3 +30,11 @@
 - Elle kontrol edilen davranış: Testlerde 420 px kırpma, ayna yönü, gri pikseller, izin reddi ve geciken akış kontrol edildi.
 - Denenemeyen durum ve nedeni: Fiziksel kamera, iOS HEIC ve Android cihaz testi yapılmadı.
 - Sonraki işlem: Dört poz ve kilitleme
+
+## Adım 05 — Dört poz, tekrar çekim ve taraf kilitleri
+- Durum: Uygulandı
+- Değişen dosyalar: Studio, session.ts, hazirla, globals.css, flow ve session testleri
+- Çalıştırılan komut ve sonuç: npm test 3/3, npm run test:e2e 8/8, lint ve düzeltilen test tipiyle typecheck geçti.
+- Elle kontrol edilen davranış: İkinci poz, üçüncü pozda iptal, çift onay ve kalbin birleşimi incelendi.
+- Denenemeyen durum ve nedeni: Erken alınan ekran görüntüsündeki R2 için 06’da çözümleme bekletilecek. Gerçek ağ kaydı yok.
+- Sonraki işlem: Tek cihazda rol geçişi ve örnek final
