@@ -132,3 +132,9 @@
 ## 14.1 · Özel depoda koşullu yazma sürümünü düzelt
 - Sunucuda ikinci yazmanın önkoşul denetiminde reddedildiği doğrulandı. HTTP tırnakları ayrıldı. Çakışmada depolama sürümü yeni okumadan önce alınır. Aynı işlem içinde fotoğraf tekrar yüklenmez.
 - Tırnaklı HTTP sürüm değeri ile eşzamanlı yazma testi, lint, tip kontrolü ve 5 test geçti.
+
+## 15 · İki oturumla canlı Duet provasını doğrula
+- https://duet-anniversary.vercel.app/ üzerinde aa792bd uygulama sürümü doğrulandı. Kaynaklar Vercel’e doğrudan yüklendi. GitHub entegrasyonu kurulmadı. Mevcut Supabase projeleri değiştirilmedi.
+- Geçti — iki giriş parolası, başkasının taslağına erişimin reddi, 4 + 4 sentetik JPEG, parolasız bağlantı, davetlinin yenilemeden sonra kaldığı yerden devam etmesi, iki ekranda sonuç, 1920 × 4020 PNG indirme. Test şeridi iptal edildi ve davetli erişimi kapandı.
+- Yerelde geçti — 5 birim testi, PostgreSQL şeması ve uygulama rolü, üretim derlemesi ile ters yönde başlatma, giriş sayacı, davet yenileme, temizlik ve 10 demo tarayıcı testi. Lint ve tip kontrolü geçti.
+- Denenmedi — fiziksel telefonlar ve zamanlanmış görevin canlıda ilk otomatik çalışması. Gerçek fotoğraf veya davet kullanılmadı. Test dosyalarının fiziksel temizliği zamanlanmış göreve bırakıldı.
