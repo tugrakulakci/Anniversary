@@ -35,6 +35,7 @@ export function Live({ role }: { role: Role }) {
   const [link, setLink] = useState("");
   const [copied, copy] = useState(false);
   const [count, setCount] = useState(0);
+  const inviteVersion = useRef(0);
   const revision = useRef(0);
   const invite = useRef<string | null>(null);
   const started = useRef(false);
@@ -45,6 +46,7 @@ export function Live({ role }: { role: Role }) {
         await api(role, id ? "booths/" + id : "current")
       ).json();
       const { strip, message } = await loadStrip(role, info);
+      inviteVersion.current = info.inviteVersion;
       revision.current = info.revision;
       setCount(info.count);
       setCurrent({ info, booth: demo(strip), message });
@@ -133,10 +135,11 @@ export function Live({ role }: { role: Role }) {
           await open(next.id);
           return;
         }
-        if (next.revision !== revision.current) {
+        if (next.inviteVersion !== inviteVersion.current) {
           setLink("");
           copy(false);
         }
+        inviteVersion.current = next.inviteVersion;
         revision.current = next.revision;
         setCount(next.count);
         delay = 5000;
@@ -241,6 +244,7 @@ export function Live({ role }: { role: Role }) {
       await api(role, base + "/invite", "POST", data, revision.current)
     ).json();
     revision.current = next.revision;
+    inviteVersion.current = next.inviteVersion;
     setLink(next.link);
     copy(false);
   }

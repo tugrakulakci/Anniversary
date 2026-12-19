@@ -5,6 +5,7 @@ export type Info = Caption & {
   id: string;
   status: "draft" | "invited" | "completed";
   revision: number;
+  inviteVersion: number;
   created_at: string;
   expires_at: string;
   left: number[];

@@ -644,8 +644,7 @@ aside p {
   }
 }
 
-.access,
-.access form {
+.access {
   display: grid;
   gap: 16px;
   width: min(100%, 320px);
@@ -667,20 +666,6 @@ aside p {
 }
 .access .wordmark {
   width: 110px;
-}
-.access label {
-  display: grid;
-  gap: 8px;
-  text-align: left;
-  font-size: 14px;
-}
-.access input {
-  padding: 12px;
-  background: white;
-  border: 1px solid #aaa;
-  border-radius: 8px;
-  width: 100%;
-  font-size: 16px;
 }
 .access button:not(.plain, .quiet),
 .manage button:not(.plain, .quiet) {

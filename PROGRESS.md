@@ -142,3 +142,7 @@
 ## 16 · Özel başlangıç bağlantısıyla parolasız giriş
 - Kişisel bağlantı ilgili şerit listesini açar. Adres çubuğundan erişim anahtarı temizlenir. Başlangıç adresleri yalnızca Git dışında tutulan kişisel dosyalarda yer alır.
 - Tip kontrolü, lint, derleme ve iki tarayıcıda üretim akışı yerel PostgreSQL ile geçti.
+
+## 17 · Davet bağlantısını koru ve eski şeritlerin temizliğini hızlandır
+- Boş sonuç sayfası, kullanılmayan demo ayarları ve parola formu stilleri kaldırıldı. Davet bağlantısı, davetli fotoğraf onayladığında kopyalanabilir kalır. Şerit silindiğinde özel depoda bekleyen temizlik başlatılır.
+- Derleme, lint, tip kontrolü, 5 birim testi, 10 demo tarayıcı testi ve yerel PostgreSQL ile iki oturumlu yayın provası geçti.

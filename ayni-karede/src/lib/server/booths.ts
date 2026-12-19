@@ -182,6 +182,7 @@ export async function booth(req: NextRequest, path: string, user: Identity) {
         left,
         right: owner && !complete ? [] : right,
         count: right.length,
+        inviteVersion: row.invite_version,
       });
     }
     if (
@@ -244,6 +245,7 @@ export async function booth(req: NextRequest, path: string, user: Identity) {
         [id, hash(key), frozen ?? null],
       );
       return ok({
+        inviteVersion: row.invite_version + 1,
         link: settings().origin + "/davet#" + key,
         revision: row.revision + 1,
       });

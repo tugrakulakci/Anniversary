@@ -5,9 +5,6 @@ export const story = {
   date: "",
   seconds: 3,
   monochrome: true,
-  days: 30,
-  locale: "tr-TR",
-  zone: "Europe/Istanbul",
   letter:
     "Ayrı yerlerde çektiğimiz bu dört fotoğrafa bakınca aramızdaki mesafe küçücük geliyor.\n\nİyi ki varsın. Yıldönümümüz kutlu olsun.",
 };

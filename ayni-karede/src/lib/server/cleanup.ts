@@ -11,6 +11,9 @@ export async function cleanup(request: Request) {
     ),
     401,
   );
+  return purgeExpired();
+}
+export async function purgeExpired() {
   return transaction(async (db) => {
     if (!db.sqlite) {
       const lock = await db.query(

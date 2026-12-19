@@ -1,4 +1,4 @@
-import { cleanup } from "@/lib/server/cleanup";
+import { cleanup, purgeExpired } from "@/lib/server/cleanup";
 import { NextRequest, NextResponse } from "next/server";
 import { settings } from "@/lib/server/database";
 import {
@@ -38,7 +38,12 @@ async function dispatch(req: NextRequest) {
   if (path === "booths") return collection(req.method, user);
   if (path === "current" && user.role === "guest" && req.method === "GET")
     return booth(req, "booths/" + user.id, user);
-  return booth(req, path, user);
+  const response = await booth(req, path, user);
+  if (req.method === "DELETE" && process.env.BOOTH_STORAGE === "private-blob")
+    await purgeExpired().catch(() =>
+      console.error("Temizlik günlük görevde yeniden denenecek."),
+    );
+  return response;
 }
 async function handle(req: NextRequest) {
   let response: NextResponse;
