@@ -13,7 +13,9 @@ for (const [width, height] of [
     const button = page.getByRole("button", { name: "Zarfı aç" });
     await expect(button).toBeInViewport({ ratio: 1 });
     const boxes = await Promise.all(
-      [".envelope", "h1", "main button"].map((s) => page.locator(s).boundingBox()),
+      [".envelope", "h1", "main button"].map((s) =>
+        page.locator(s).boundingBox(),
+      ),
     );
     for (const [i, b] of boxes.entries()) {
       expect(b!.x).toBeGreaterThanOrEqual(0);

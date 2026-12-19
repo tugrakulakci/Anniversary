@@ -22,3 +22,11 @@
 - Elle kontrol edilen davranış: 360 × 640 ekran görüntüsü incelendi. 390 × 844 ve 1440 × 900 dahil üç ölçüde çakışma yok.
 - Denenemeyen durum ve nedeni: Gerçek telefon kullanılmadı.
 - Sonraki işlem: Kamera, galeri ve kare kırpma
+
+## Adım 04 — Kamera, galeri ve kare kırpma
+- Durum: Uygulandı
+- Değişen dosyalar: Capture, photo.ts, hazirla, globals.css ve fotoğraf testleri
+- Çalıştırılan komut ve sonuç: npm test 2/2, npm run test:e2e 7/7, lint ve tip kontrolü geçti.
+- Elle kontrol edilen davranış: Testlerde 420 px kırpma, ayna yönü, gri pikseller, izin reddi ve geciken akış kontrol edildi.
+- Denenemeyen durum ve nedeni: Fiziksel kamera, iOS HEIC ve Android cihaz testi yapılmadı.
+- Sonraki işlem: Dört poz ve kilitleme
