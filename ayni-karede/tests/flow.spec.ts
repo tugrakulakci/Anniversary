@@ -6,7 +6,7 @@ test("İki rol ve tekrar çekim", async ({ page: owner, browser }) => {
     reducedMotion: "reduce",
   });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/hazirla");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
@@ -65,8 +65,26 @@ test("İki rol ve tekrar çekim", async ({ page: owner, browser }) => {
       .locator(".strip img")
       .evaluateAll((imgs) => imgs.map((img) => img.getAttribute("alt"))),
   ).toEqual(["L1", "R1", "L2", "R2", "L3", "R3", "L4", "R4"]);
+  await expect(guest.locator(".first-half")).toHaveCSS(
+    "animation-name",
+    "none",
+  );
+  await guest.screenshot({ path: "test-results/final.png", fullPage: true });
   await owner.bringToFront();
   await expect(owner.locator(".strip img")).toHaveCount(8, { timeout: 12000 });
+  await expect(owner.locator(".first-half")).toHaveCSS(
+    "animation-name",
+    "join",
+  );
+  await owner.locator(".second-half").evaluate(async (el) => {
+    await Promise.all(
+      el.getAnimations().map((animation) => animation.finished),
+    );
+  });
+  await expect(owner.locator(".first-half")).toHaveCSS(
+    "transform",
+    "matrix(1, 0, 0, 1, 0, 0)",
+  );
   await guest.bringToFront();
   const [file] = await Promise.all([
     page.waitForEvent("download"),

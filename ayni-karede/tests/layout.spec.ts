@@ -6,6 +6,13 @@ for (const [width, height] of [
 ]) {
   test("Şerit " + width, async ({ page }) => {
     await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(page.locator(".duet-mark path")).toHaveCount(2);
+    await expect(page.locator(".wordmark svg")).toBeVisible();
+    await page.screenshot({
+      path: "test-results/home" + width + ".png",
+      fullPage: true,
+    });
     await page.goto("/davet?ornek=1");
     await expect(page.getByText("Kamerayı aç")).toBeVisible();
     await expect(page.locator("video")).toHaveCount(0);

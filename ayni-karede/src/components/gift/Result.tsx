@@ -1,3 +1,4 @@
+import { BoothHeader } from "@/components/booth/BoothHeader";
 import { useState } from "react";
 import { story } from "@/lib/booth/story";
 import { Picture } from "../booth/Capture";
@@ -26,9 +27,7 @@ export function Result({
     </section>
   ) : (
     <section className="booth print">
-      <header>
-        <h1>İkimiz</h1>
-      </header>
+      <BoothHeader title="İkimiz" />
       <div className="strip">
         {strip.left.map((photo, i) => (
           <div

@@ -309,7 +309,7 @@ export function Capture({ side, index, left, save }: Props) {
                 Galeriden seç
               </button>
               <button
-                className="plain"
+                className="sample"
                 onClick={() => {
                   reset();
                   const id = generation.current;

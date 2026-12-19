@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { BoothHeader } from "@/components/booth/BoothHeader";
 import { useState } from "react";
 import { demo, type Strip } from "@/lib/booth/session";
 
@@ -87,16 +88,11 @@ export function Studio({
   const waiting = strip.phase === "invited";
   return (
     <section className="booth">
-      <header>
-        <h1>{waiting ? "Şerit hazır" : review ? "Son kontrol" : "Duet"}</h1>
-        <p className="counter">
-          {waiting
-            ? "04 / 04"
-            : review
-              ? "04 / 04"
-              : "0" + (index + 1) + " / 04"}
-        </p>
-      </header>
+      <BoothHeader
+        title={waiting ? "Şerit hazır" : review ? "Son kontrol" : undefined}
+        current={review ? 4 : index + 1}
+        frames={waiting ? strip.left : strip[side]}
+      />
       {strip.left.map((_, i) =>
         index === i ? (
           <Capture
