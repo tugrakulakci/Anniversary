@@ -27,9 +27,6 @@ export function Result({
   ) : (
     <section className="booth print">
       <header>
-        <span className="star" aria-hidden>
-          ✳
-        </span>
         <h1>İkimiz</h1>
       </header>
       <div className="strip">

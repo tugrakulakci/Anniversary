@@ -21,11 +21,10 @@ export function samplePhoto(side: Side, index: number) {
   ctx.fillStyle = "rgb(" + [shade, shade, shade].join(",") + ")";
   ctx.fillRect(0, 0, 900, 900);
   ctx.fillStyle = "#171717";
-  ctx.font = "48px monospace";
-  ctx.fillText((left ? "L" : "R") + (index + 1), 50, 90);
-  ctx.font = "410px Georgia";
+  ctx.font = "bold 175px Arial";
   ctx.textAlign = "center";
-  ctx.fillText(["✳", "✦", "☾", "✿"][index], 450, 570);
+  ctx.textBaseline = "middle";
+  ctx.fillText((left ? "L" : "R") + (index + 1), 450, 450);
   return new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(Error())), "image/jpeg"),
   );

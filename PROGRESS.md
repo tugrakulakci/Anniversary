@@ -59,3 +59,8 @@
 - İki ayrı Chrome oturumu, serbest sıra, tekrar çekim, ortak sonuç, PNG boyutları ve örnek mektup sınandı. Masaüstü ve mobil ekran görüntüleri incelendi.
 - Bu yerel prototipte sayfa yenilendiğinde devam eden çekim kaybolur. Cihazlar arası internet erişimi ve fiziksel telefon denenmedi. Canlı yayın yapılmadı.
 - Sonraki aşamada gerçek davet için ayrı test veritabanı, kimlik doğrulama, tek tek yükleme ve kalıcı oturumlar hazırlanacak.
+
+## Tasarım revizyonu 03 — Sade başlıklar
+- Studio, Result ve globals.css içindeki dekoratif yıldızlar kaldırıldı. story.ts örnek kareleri yalnızca taraf ve sıra etiketiyle gösteriyor.
+- npm run lint, npm run typecheck, 3 birim testi ve 8 Chrome testi geçti.
+- Yeni isim seçilene kadar mevcut uygulama adı korundu.

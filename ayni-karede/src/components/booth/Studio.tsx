@@ -88,9 +88,6 @@ export function Studio({
   return (
     <section className="booth">
       <header>
-        <span className="star" aria-hidden>
-          ✳
-        </span>
         <h1>
           {waiting ? (
             "Şerit hazır"
