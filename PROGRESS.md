@@ -86,3 +86,7 @@
 ## 08 · Mobil çekim alanını büyüt ve deklanşörü yenile
 - 360 px ekranda ilk kişinin kamera alanı 93 px’den 304 px’e çıktı. Davetli çekim sırasında sol kareyi görmeye devam ediyor. Vizör, dokunulabilir kamera, sayaç, deklanşör ve çekilen kareyi yerine taşıyan animasyon eklendi.
 - npm run lint, npm run typecheck, 3 birim testi ve 8 Playwright testi geçti. Sanal kamera ve üç ekran boyutu denendi. Gerçek telefon testi yapılmadı.
+
+## 09 · Duet tipografisini, boşlukları ve işlem bildirimlerini güncelle
+- Inter, Barlow Condensed, IBM Plex Mono ve Cormorant Garamond uygulamayla birlikte sunuluyor. Masaüstü şeridi 900 px yükseklikte 360 px genişliğe çıkarıldı. Bağlantı kopyalama ve geçici çekim uyarıları eklendi.
+- Tip kontrolü, lint ve 8 Chrome testi geçti. Kopyalama bildirimi taklit edilmiş panoyla, yeniden yükleme uyarısı gerçek tarayıcı diyaloğuyla doğrulandı.

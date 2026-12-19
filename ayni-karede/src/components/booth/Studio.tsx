@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { BoothHeader } from "@/components/booth/BoothHeader";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { demo, type Strip } from "@/lib/booth/session";
 
 import { exchange, type Access } from "@/lib/booth/share";
@@ -77,6 +77,18 @@ export function Studio({
   const side = strip.phase === "draft" ? "left" : "right";
   const review = index < 0;
 
+  const hasDraft =
+    strip.phase !== "completed" &&
+    (strip.phase === "invited" || strip[side].some(Boolean));
+  useEffect(() => {
+    if (!hasDraft) return;
+    function warn(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [hasDraft]);
   const [access, setAccess] = useState<Access>();
   const [error, setError] = useState("");
   async function finish() {
@@ -135,6 +147,7 @@ export function Studio({
             side={side}
             index={i}
             left={strip.left[i] ?? undefined}
+            hasDraft={hasDraft}
             save={async (photo) => {
               setLocked(true);
               try {
@@ -173,12 +186,16 @@ export function Studio({
           ) : (
             <>
               <p>
-                Karelere dokunarak yeniden çekebilirsin. Onaydan sonra
-                seçimlerin sabitlenir.
+                Değiştirmek istediğin kareye dokun. Onaydan sonra şerit
+                kilitlenir.
               </p>
               {error && <p role="alert">{error}</p>}
               <button disabled={locked} onClick={finish}>
-                {side === "left" ? "Bağlantı oluştur" : "Şeridi tamamla"}
+                {locked
+                  ? "Hazırlanıyor…"
+                  : side === "left"
+                    ? "Bağlantı oluştur"
+                    : "Şeridi tamamla"}
               </button>
             </>
           )}

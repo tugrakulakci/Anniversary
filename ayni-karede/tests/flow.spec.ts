@@ -8,6 +8,11 @@ test("İki rol ve tekrar çekim", async ({ page: owner, browser }) => {
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async () => {} },
+    });
+  });
   await page.goto("/hazirla");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
@@ -43,6 +48,8 @@ test("İki rol ve tekrar çekim", async ({ page: owner, browser }) => {
     if (side === "left") {
       await click("Bağlantı oluştur");
       await expect(page.getByText("Yeni sekmede aç")).toBeVisible();
+      await click("Bağlantıyı kopyala");
+      await expect(page.getByRole("status")).toHaveText("Bağlantı kopyalandı.");
       const link = await page.getByText("Yeni sekmede aç").getAttribute("href");
       page = guest;
       await page.goto(link!);
@@ -131,6 +138,14 @@ test("İki rol ve tekrar çekim", async ({ page: owner, browser }) => {
   await click("Başa dön");
   await expect(page.getByText("01 / 04")).toBeVisible();
   await sample();
-  await page.reload();
+  await expect(
+    page.getByText("Sayfayı yenilersen çekimlerin silinir."),
+  ).toBeVisible();
+  const prompt = page.waitForEvent("dialog");
+  const reload = page.reload();
+  const dialog = await prompt;
+  expect(dialog.type()).toBe("beforeunload");
+  await dialog.accept();
+  await reload;
   await expect(page.getByText("01 / 04")).toBeVisible();
 });

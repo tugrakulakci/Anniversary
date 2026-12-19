@@ -1,3 +1,7 @@
+import "@fontsource-variable/inter";
+import "@fontsource/barlow-condensed/700.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/cormorant-garamond/500-italic.css";
 import "./globals.css";
 export const metadata = {
   title: "Duet",

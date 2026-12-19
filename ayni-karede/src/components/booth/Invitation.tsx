@@ -12,6 +12,11 @@ export function Invitation({
   const [copied, setCopied] = useState(false);
   const [message, setMessage] = useState("");
   useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2400);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+  useEffect(() => {
     let active = true;
     let timer: number;
     async function poll() {
@@ -63,12 +68,14 @@ export function Invitation({
           }
         }}
       >
-        {copied ? "Kopyalandı" : "Bağlantıyı kopyala"}
+        Bağlantıyı kopyala
       </button>
       <a className="plain" href={link} target="_blank" rel="noreferrer">
         Yeni sekmede aç
       </a>
-      <p>{message || "Diğer yarı bekleniyor…"}</p>
+      <p className="feedback" role="status">
+        {copied ? "Bağlantı kopyalandı." : message || "Diğer yarı bekleniyor…"}
+      </p>
     </>
   );
 }

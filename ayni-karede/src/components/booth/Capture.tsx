@@ -17,9 +17,10 @@ type Props = {
   side: Side;
   index: number;
   left?: Blob;
+  hasDraft: boolean;
   save: (photo: Blob) => Promise<void>;
 };
-export function Capture({ side, index, left, save }: Props) {
+export function Capture({ side, index, left, hasDraft, save }: Props) {
   const video = useRef<HTMLVideoElement>(null),
     preview = useRef<HTMLDivElement>(null);
   const stream = useRef<MediaStream | null>(null),
@@ -357,6 +358,9 @@ export function Capture({ side, index, left, save }: Props) {
             </>
           )}
         </div>
+        {(photo || (hasDraft && !expanded)) && (
+          <p className="hint">Sayfayı yenilersen çekimlerin silinir.</p>
+        )}
       </aside>
     </>
   );
