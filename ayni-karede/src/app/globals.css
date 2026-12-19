@@ -24,3 +24,137 @@ a {
   font-weight: 600;
   cursor: pointer;
 }
+:root {
+  --wine: #79243b;
+  --shadow: 0 14px 28px #26221f1f;
+}
+body {
+  background-image:
+    radial-gradient(ellipse at top, #fffaf1, transparent 70%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' opacity='.09' filter='url(%23n)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+}
+main {
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+}
+button:hover,
+a:hover {
+  filter: brightness(1.13);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #b35839;
+  outline-offset: 4px;
+}
+.invitation {
+  width: min(100%, 510px);
+  padding-top: 70px;
+}
+.invitation h1 {
+  max-width: 19ch;
+  margin: 38px auto 26px;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.envelope {
+  position: relative;
+  width: min(92%, 350px);
+  aspect-ratio: 1.62;
+  margin: auto;
+  background: #c9a785;
+  box-shadow:
+    var(--shadow),
+    0 3px 5px #43210820;
+  border-radius: 5px;
+  transform: rotate(-4deg);
+  perspective: 900px;
+}
+.envelope > * {
+  position: absolute;
+}
+.flap,
+.pocket {
+  inset: 0;
+  border-radius: 5px;
+}
+.flap {
+  background: linear-gradient(#e6cbab, #f9e5c6);
+  clip-path: polygon(0 0, 100% 0, 50% 62%);
+  transform-origin: top;
+  z-index: 3;
+}
+.card {
+  inset: 4% 6%;
+  background: #fffaf0;
+  color: var(--wine);
+  font: italic 29px Georgia;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px #0002;
+}
+.film {
+  display: flex;
+  gap: 4px;
+  background: white;
+  padding: 6px 6px 14px;
+  position: absolute;
+  right: 5%;
+  top: -52px;
+  box-shadow: 0 3px 8px #0002;
+  transform: rotate(12deg);
+}
+.film span {
+  width: 42px;
+  line-height: 48px;
+  color: #eee;
+  background: linear-gradient(145deg, #777, #282522);
+  font-size: 25px;
+}
+.pocket {
+  background: linear-gradient(32deg, #e9ccac 49%, #d6b89a 50%, #f5dfc1 51%);
+  clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+}
+.pocket:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#d9ba99, #f6dfbd);
+  clip-path: polygon(0 100%, 50% 46%, 100% 100%);
+}
+.seal {
+  z-index: 4;
+  top: 55%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 5px double #ac5362;
+  border-radius: 48% 52% 46% 54%;
+  background: radial-gradient(at top left, #ab465a, #68152c);
+  box-shadow: 0 3px 5px #54220c55;
+  color: #e9a7a2;
+  width: 56px;
+  font: 25px/46px Georgia;
+}
+.opening .seal {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.opening .flap {
+  transform: rotateX(180deg);
+  z-index: 0;
+  transition:
+    transform 0.4s 0.15s,
+    z-index 0s 0.35s;
+}
+.opening .card {
+  transform: translateY(-55%);
+  transition: transform 0.5s 0.45s;
+}
+.recipient {
+  bottom: 9%;
+  left: 0;
+  width: 100%;
+  font: italic 23px Georgia;
+  color: var(--wine);
+}

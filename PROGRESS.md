@@ -14,3 +14,11 @@
 - Elle kontrol edilen davranış: Demo ayarı ve .env.local dosyasının Git dışında olduğu doğrulandı.
 - Denenemeyen durum ve nedeni: Canlı mod sonraki aşamada.
 - Sonraki işlem: Zarf ve mobil yerleşim
+
+## Adım 03 — Vişne mühürlü zarf ve mobil görünüm
+- Durum: Uygulandı
+- Değişen dosyalar: Envelope, Preview, davet sayfası, globals.css ve envelope.spec.ts
+- Çalıştırılan komut ve sonuç: Lint ve tip kontrolü geçti. Playwright seçicisi sayfayla sınırlandırılınca 4/4 geçti.
+- Elle kontrol edilen davranış: 360 × 640 ekran görüntüsü incelendi. 390 × 844 ve 1440 × 900 dahil üç ölçüde çakışma yok.
+- Denenemeyen durum ve nedeni: Gerçek telefon kullanılmadı.
+- Sonraki işlem: Kamera, galeri ve kare kırpma
