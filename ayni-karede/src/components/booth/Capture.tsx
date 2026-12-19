@@ -197,14 +197,31 @@ export function Capture({ side, index, left, save }: Props) {
           }
         />
       ) : (
-        <span>{camera === "waiting" ? "İzin bekleniyor…" : "Sen"}</span>
+        <span>
+          {camera === "waiting" ? (
+            "İzin bekleniyor…"
+          ) : (
+            <svg
+              aria-label="Kamera kapalı"
+              width="32"
+              height="32"
+              viewBox="0 0 32 32"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            >
+              <path d="M3 10h6l3-4h8l3 4h6v16H3Z" />
+              <circle cx="16" cy="17" r="5" />
+            </svg>
+          )}
+        </span>
       )}
       {!!count && <b aria-live="polite">{count}</b>}
     </div>
   );
   return (
     <>
-      <div className="pair">
+      <div className="pair active" style={{ gridRow: index + 1 }}>
         {side === "left" ? (
           pane
         ) : (
@@ -212,93 +229,103 @@ export function Capture({ side, index, left, save }: Props) {
             {left && <Picture photo={left} alt={"Sol poz " + (index + 1)} />}
           </div>
         )}
-        {side === "right" ? pane : <div className="pane blank">Onun yeri</div>}
-        {index === 0 && !photo && <i aria-hidden>♡</i>}
+        {side === "right" ? pane : <div className="pane blank" />}
       </div>
-      {error && <p role="alert">{error}</p>}
-      {crop && (
-        <div className="adjust">
-          {["Yakınlaştır", "Yatay kaydır", "Dikey kaydır"].map((name, i) => (
-            <label key={name}>
-              {name}
-              <input
-                type="range"
-                min={i ? -1 : 1}
-                max={i ? 1 : 4}
-                step=".01"
-                value={crop[i]}
-                onChange={(e) =>
-                  setCrop(crop.map((v, j) => (j === i ? +e.target.value : v)))
-                }
-              />
-            </label>
-          ))}
-        </div>
-      )}
-      <div className="actions">
-        {photo ? (
-          <>
-            <button disabled={saving} onClick={confirm}>
-              {saving ? "Kaydediliyor…" : error ? "Tekrar dene" : "Bunu kullan"}
-            </button>
-            <button className="plain" disabled={saving} onClick={reset}>
-              Tekrar çek
-            </button>
-          </>
-        ) : count ? (
-          <button
-            onClick={() => {
-              clearInterval(timer.current);
-              timer.current = 0;
-              setCount(0);
-            }}
-          >
-            İptal
-          </button>
-        ) : (
-          <>
-            {crop ? (
-              <button onClick={freeze}>Kırpmayı onayla</button>
-            ) : camera === "off" ? (
-              <button onClick={start}>Kamerayı aç</button>
-            ) : (
-              camera === "live" && (
-                <button disabled={!ready} onClick={shutter}>
-                  Fotoğraf çek
-                </button>
-              )
-            )}
-            {(camera !== "off" || crop) && (
-              <button className="plain" onClick={reset}>
-                Vazgeç
+      <aside>
+        {error && <p role="alert">{error}</p>}
+        {crop && (
+          <div className="adjust">
+            {["Yakınlaştır", "Yatay kaydır", "Dikey kaydır"].map((name, i) => (
+              <label key={name}>
+                {name}
+                <input
+                  type="range"
+                  min={i ? -1 : 1}
+                  max={i ? 1 : 4}
+                  step=".01"
+                  value={crop[i]}
+                  onChange={(e) =>
+                    setCrop(crop.map((v, j) => (j === i ? +e.target.value : v)))
+                  }
+                />
+              </label>
+            ))}
+          </div>
+        )}
+        <div className="actions">
+          {photo ? (
+            <>
+              <button disabled={saving} onClick={confirm}>
+                {saving
+                  ? "Kaydediliyor…"
+                  : error
+                    ? "Tekrar dene"
+                    : "Bunu kullan"}
               </button>
-            )}
-            <input
-              hidden
-              ref={file}
-              type="file"
-              accept="image/*"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) void gallery(f);
-                e.target.value = "";
-              }}
-            />
-            <button className="plain" onClick={() => file.current?.click()}>
-              Galeriden seç
-            </button>
+              <button className="plain" disabled={saving} onClick={reset}>
+                Tekrar çek
+              </button>
+            </>
+          ) : count ? (
             <button
-              className="plain"
               onClick={() => {
-                reset();
-                setPhoto(samplePhoto(side, index));
+                clearInterval(timer.current);
+                timer.current = 0;
+                setCount(0);
               }}
             >
-              Örnek poz
+              İptal
             </button>
-          </>
-        )}
-      </div>
+          ) : (
+            <>
+              {crop ? (
+                <button onClick={freeze}>Kırpmayı onayla</button>
+              ) : camera === "off" ? (
+                <button onClick={start}>Kamerayı aç</button>
+              ) : (
+                camera === "live" && (
+                  <button disabled={!ready} onClick={shutter}>
+                    Fotoğraf çek
+                  </button>
+                )
+              )}
+              {(camera !== "off" || crop) && (
+                <button className="plain" onClick={reset}>
+                  Vazgeç
+                </button>
+              )}
+              <input
+                hidden
+                ref={file}
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void gallery(f);
+                  e.target.value = "";
+                }}
+              />
+              <button className="plain" onClick={() => file.current?.click()}>
+                Galeriden seç
+              </button>
+              <button
+                className="plain"
+                onClick={() => {
+                  reset();
+                  const id = generation.current;
+                  samplePhoto(side, index)
+                    .then((blob) => {
+                      if (id === generation.current) setPhoto(blob);
+                    })
+                    .catch(() => setError("Örnek açılamadı."));
+                }}
+              >
+                Örnek kare
+              </button>
+            </>
+          )}
+        </div>
+      </aside>
     </>
   );
 }

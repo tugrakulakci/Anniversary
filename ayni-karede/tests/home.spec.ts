@@ -7,6 +7,6 @@ test("Türkçe ana sayfa kamera istemez", async ({ page }) => {
     };
   });
   await page.goto("/");
-  await expect(page.getByText("Provaya başla")).toBeVisible();
+  await expect(page.getByText("Kamerayı aç")).toBeVisible();
   await expect(page).toHaveTitle("Aynı Karede");
 });

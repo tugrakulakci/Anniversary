@@ -83,7 +83,7 @@ test("Sanal kamera, sayacı iptal ve kayıt", async ({ page }) => {
     };
   });
   await page.goto("/hazirla");
-  await page.getByLabel("3. pozu seç").click();
+  await page.getByLabel("3. kareyi seç").click();
   await page.getByText("Kamerayı aç").click();
   await page.getByText("Fotoğraf çek").click();
   await page.getByText("İptal").click();

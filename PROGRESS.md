@@ -46,3 +46,9 @@
 - Elle kontrol edilen davranış: Zarf, ikinci poz, sekiz görsel çözümlendikten sonra son kontrol ve mektup ekran görüntüleri incelendi. Yenileme ve başa dönüş sınandı.
 - Denenemeyen durum ve nedeni: Gerçek mobil cihaz ve fiziksel kamera denenmedi. Neon, gerçek davet, PNG ve yayın sonraki aşamalarda.
 - Sonraki işlem: Tasarım incelemesinden sonra 07–10.
+
+## Tasarım revizyonu 01 — Serbest çekim
+- Reels tarayıcıda incelendi. Kullanıcının yeni tarifi, rehberdeki zarf, vişne tonu ve poz yönergelerinin yerini aldı.
+- Dört satırlık siyah-beyaz şerit, bağımsız kare seçimi, animasyonlu sonuç ve PNG indirme eklendi.
+- npm run lint, npm run typecheck ve 8 Chrome testi geçti. 360 ve 390 px çekim ve kontrol görüntüleri incelendi.
+- Sırada yerel bağlantıyla ayrı oturum provası var.
