@@ -115,3 +115,7 @@
 ## 11 · Karşılıklı davetleri, devam ekranını ve özel mektubu bağla
 - İki kişi de kendi parolasıyla başlayabiliyor. Bağlantıyı bilen katılabilir. Şerit listesi başlatana özel. Onaylı kareler geri yüklenir. Bağlantı yenileme, silme ve ayrı mektup desteklenir.
 - Üretim derlemesi, lint ve npm run test:live geçti. İkinci parola ile başlatma, iki tarayıcıda sayfa yenileme, devam, sonuç ve silme geçici PostgreSQL ve örnek JPEG ile denendi.
+
+## 12 · Süresi dolan kayıtları günlük olarak temizle
+- Günlük 03.00 UTC görevi yetki kontrolü ve işlem kilidiyle iptal edilen veya süresi dolan şeritleri ve giriş sayaçlarını temizler. Erişim daha önce kapanır.
+- npm run test:live içinde yetkisiz istek reddedildi, iptal edilen ve süresi dolan iki şerit silindi. İkinci temizlik sıfır kayıt döndürdü. Vercel zamanlaması henüz denenmedi.

@@ -156,6 +156,21 @@ await testDatabase(async ({ app, env }) => {
         [other.split("/")[1]],
       );
       await call(b, other, 404);
+      await call(a, "cron/cleanup", 401);
+      const clean = async () =>
+        (
+          await call(a, "cron/cleanup", 200, undefined, "GET", {
+            authorization: "Bearer " + env.CRON_SECRET,
+          })
+        ).json();
+      assert.equal((await clean()).removed, 2);
+      assert.equal((await clean()).removed, 0);
+      assert.equal(
+        (await app.query("select count(*)::int as n from booth_photos")).rows[0]
+          .n,
+        0,
+      );
+      console.log("Korunan temizlik ve tekrar çalıştırma geçti.");
       await checkUI(browser, origin, env.PARTNER_PASSWORD);
       console.log(
         "İki parola, ayrı taslaklar, sayaç, 8 yükleme, kilit, tekrar, davet yenileme, süre ve silme geçti.",

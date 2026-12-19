@@ -1,3 +1,4 @@
+import { cleanup } from "@/lib/server/cleanup";
 import { NextRequest, NextResponse } from "next/server";
 import { settings } from "@/lib/server/database";
 import {
@@ -14,6 +15,7 @@ export const runtime = "nodejs";
 async function dispatch(req: NextRequest) {
   const { origin } = settings();
   const path = req.nextUrl.pathname.slice(5);
+  if (path === "cron/cleanup" && req.method === "GET") return cleanup(req);
   check(req.headers.get("host") === new URL(origin).host, 403);
   if (req.method !== "GET") {
     check(req.headers.get("origin") === origin, 403);
