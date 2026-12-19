@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { demo, type Strip } from "@/lib/booth/session";
 import { story } from "@/lib/booth/story";
+import { Result } from "../gift/Result";
 import { Envelope } from "../gift/Envelope";
 import { Capture, Picture } from "./Capture";
 
@@ -22,10 +23,11 @@ function Row({ strip, i }: { strip: Strip; i: number }) {
   );
 }
 
-export function Studio() {
-  const [booth] = useState(demo);
+export function Studio({ initial }: { initial?: ReturnType<typeof demo> }) {
+  const [booth] = useState(() => initial ?? demo());
   const [strip, setStrip] = useState(booth.status);
   const [index, select] = useState(0);
+  const [guest, setGuest] = useState(false);
   const [locked, setLocked] = useState(false);
   const side = strip.phase === "draft" ? "left" : "right";
   const review = index < 0;
@@ -33,6 +35,18 @@ export function Studio() {
     if (side === "left") setStrip(booth.invite());
     else setStrip(booth.complete());
   }
+  if (strip.phase === "invited" && !guest)
+    return (
+      <section>
+        <p className="kicker">Hazırlayan · 4 / 4</p>
+        <h1>Sol taraf hazır.</h1>
+        <p className="mb-6">Bu provada daveti aynı ekranda açabilirsin.</p>
+        {process.env.NODE_ENV === "development" && (
+          <button onClick={() => setGuest(true)}>Davetli görünümüne geç</button>
+        )}
+        <p className="note">Sayfayı yenilersen şerit silinir.</p>
+      </section>
+    );
   if (strip.phase === "invited")
     return (
       <Envelope
@@ -42,7 +56,18 @@ export function Studio() {
         }}
       />
     );
-  if (strip.phase === "completed") return <h1>Artık aynı karedeyiz.</h1>;
+  if (strip.phase === "completed")
+    return (
+      <Result
+        strip={strip}
+        restart={() => {
+          booth.remove();
+          setStrip(booth.create());
+          setGuest(false);
+          select(0);
+        }}
+      />
+    );
   return (
     <section className="w-full max-w-[960px]">
       <p className="kicker">

@@ -30,8 +30,15 @@ test("İki rol ve tekrar çekim", async ({ page }) => {
     await expect(page.getByText(/En çok üçüncü/)).toHaveCount(0);
     if (side === "left") {
       await click("Davet oluştur");
+      await click("Davetli görünümüne geç");
       await click("Zarfı aç");
     } else {
+      await expect(page.locator("nav img")).toHaveCount(8);
+      await page
+        .locator("nav img")
+        .evaluateAll((images) =>
+          Promise.all(images.map((img) => (img as HTMLImageElement).decode())),
+        );
       await page.screenshot({
         path: "test-results/kontrol.png",
         fullPage: true,
@@ -40,4 +47,19 @@ test("İki rol ve tekrar çekim", async ({ page }) => {
     }
   }
   await expect(page.getByText("Artık aynı karedeyiz.")).toBeVisible();
+  await expect(page.locator(".strip img")).toHaveCount(8);
+  expect(
+    await page
+      .locator(".strip img")
+      .evaluateAll((imgs) => imgs.map((img) => img.getAttribute("alt"))),
+  ).toEqual(["L1", "R1", "L2", "R2", "L3", "R3", "L4", "R4"]);
+  await click("Mektubunu aç");
+  await expect(page.getByText(/En çok üçüncü/)).toBeVisible();
+  await page.screenshot({ path: "test-results/mektup.png", fullPage: true });
+  await click("Şeride dön");
+  await click("Başa dön");
+  await expect(page.getByText("Hazırlayan · 1 / 4")).toBeVisible();
+  await sample();
+  await page.reload();
+  await expect(page.getByText("Hazırlayan · 1 / 4")).toBeVisible();
 });

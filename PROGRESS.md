@@ -38,3 +38,11 @@
 - Elle kontrol edilen davranış: İkinci poz, üçüncü pozda iptal, çift onay ve kalbin birleşimi incelendi.
 - Denenemeyen durum ve nedeni: Erken alınan ekran görüntüsündeki R2 için 06’da çözümleme bekletilecek. Gerçek ağ kaydı yok.
 - Sonraki işlem: Tek cihazda rol geçişi ve örnek final
+
+## Adım 06 — Yerel iki rol provası, dört satırlık şerit ve mektup
+- Durum: Yerel prova hazır
+- Değişen dosyalar: Studio, Result, Preview, story.ts, globals.css, flow.spec.ts ve README.md
+- Çalıştırılan komut ve sonuç: npm run lint, npm run typecheck, npm test (3/3), npm run test:e2e (8/8) ve npm run build geçti. Üretim HTML ve statik JS içinde rol geçişi veya örnek mektup bulunmadı.
+- Elle kontrol edilen davranış: Zarf, ikinci poz, sekiz görsel çözümlendikten sonra son kontrol ve mektup ekran görüntüleri incelendi. Yenileme ve başa dönüş sınandı.
+- Denenemeyen durum ve nedeni: Gerçek mobil cihaz ve fiziksel kamera denenmedi. Neon, gerçek davet, PNG ve yayın sonraki aşamalarda.
+- Sonraki işlem: Tasarım incelemesinden sonra 07–10.

@@ -36,3 +36,8 @@ export function sample(side: Side, index: number) {
   </g><text x="22" y="49" font-size="32" font-family="serif">${label}</text></svg>`;
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
+export function samplePhoto(side: Side, index: number) {
+  return new Blob([decodeURIComponent(sample(side, index).split(",")[1])], {
+    type: "image/svg+xml",
+  });
+}

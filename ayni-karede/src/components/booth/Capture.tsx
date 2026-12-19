@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { story, sample, type Side } from "@/lib/booth/story";
+import { story, samplePhoto, type Side } from "@/lib/booth/story";
 import { render, jpeg } from "@/lib/booth/photo";
 
 export function Picture({ photo, alt }: { photo: Blob; alt: string }) {
@@ -291,12 +291,7 @@ export function Capture({ side, index, left, save }: Props) {
               className="plain"
               onClick={() => {
                 reset();
-                setPhoto(
-                  new Blob(
-                    [decodeURIComponent(sample(side, index).split(",")[1])],
-                    { type: "image/svg+xml" },
-                  ),
-                );
+                setPhoto(samplePhoto(side, index));
               }}
             >
               Örnek poz
