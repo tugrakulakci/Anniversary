@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { BoothHeader } from "@/components/booth/BoothHeader";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { demo, type Strip } from "@/lib/booth/session";
 
 import { exchange, type Access } from "@/lib/booth/share";
@@ -37,6 +37,41 @@ export function Studio({
   const router = useRouter();
   const [booth] = useState(() => initial ?? demo());
   const [strip, setStrip] = useState(booth.status);
+  const studio = useRef<HTMLElement>(null);
+  const pendingMotion = useRef<{ from: DOMRect; row: number } | null>(null);
+  useLayoutEffect(() => {
+    const motion = pendingMotion.current;
+    pendingMotion.current = null;
+    if (
+      !motion ||
+      !matchMedia(
+        "(max-width:820px) and (prefers-reduced-motion:no-preference)",
+      ).matches
+    )
+      return;
+    const row = studio.current?.querySelector<HTMLElement>(
+      `[data-row="${motion.row}"]`,
+    );
+    if (!row) return;
+    const target = row.children[strip.phase === "draft" ? 0 : 1];
+    const to = target.getBoundingClientRect();
+    const { from } = motion;
+    const x = from.left + from.width / 2 - to.left - to.width / 2;
+    const y = from.top + from.height / 2 - to.top - to.height / 2;
+    row.classList.add("returning");
+    const motionBack = target.animate(
+      [
+        {
+          transform: `translate(${x}px, ${y}px) scale(${from.width / to.width})`,
+        },
+        { transform: "none" },
+      ],
+      { duration: 320, easing: "cubic-bezier(.2,.7,.2,1)" },
+    );
+    const cleanup = () => row.classList.remove("returning");
+    motionBack.onfinish = cleanup;
+    motionBack.oncancel = cleanup;
+  }, [strip]);
   const [index, select] = useState(0);
   const [locked, setLocked] = useState(false);
   const side = strip.phase === "draft" ? "left" : "right";
@@ -87,7 +122,7 @@ export function Studio({
 
   const waiting = strip.phase === "invited";
   return (
-    <section className="booth">
+    <section className="booth" ref={studio}>
       <BoothHeader
         title={waiting ? "Şerit hazır" : review ? "Son kontrol" : undefined}
         current={review ? 4 : index + 1}
@@ -104,6 +139,10 @@ export function Studio({
               setLocked(true);
               try {
                 const next = await booth.save(side, i, photo);
+                const from = studio.current
+                  ?.querySelector(".viewfinder")
+                  ?.getBoundingClientRect();
+                if (from) pendingMotion.current = { from, row: i };
                 setStrip(next);
                 select(next[side].indexOf(null));
               } finally {
@@ -115,7 +154,8 @@ export function Studio({
           <button
             className="pair"
             key={i}
-            style={{ gridRow: i + 1 }}
+            data-row={i}
+            style={{ gridRow: `var(--other-row, ${i + 1})` }}
             disabled={locked || waiting}
             aria-label={
               i + 1 + ". kareyi " + (strip[side][i] ? "yenile" : "seç")

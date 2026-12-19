@@ -82,12 +82,20 @@ test("Sanal kamera, sayacı iptal ve kayıt", async ({ page }) => {
       return canvas.captureStream(10);
     };
   });
+  await page.setViewportSize({ width: 360, height: 640 });
   await page.goto("/hazirla");
   await page.getByLabel("3. kareyi seç").click();
-  await page.getByText("Kamerayı aç").click();
-  await page.getByText("Fotoğraf çek").click();
+  await page.getByRole("button", { name: "Seçili karede kamerayı aç" }).click();
+  await expect(page.locator("video")).toBeVisible();
+  const box = await page.locator("video").boundingBox();
+  expect(box!.width).toBeGreaterThan(270);
+  expect(box!.height).toBeCloseTo(box!.width, 1);
+  await expect(page.locator(".shutter")).toBeEnabled();
+  await expect(page.locator(".wordmark svg")).toBeVisible();
+  await page.screenshot({ path: "test-results/kamera.png", fullPage: true });
+  await page.getByRole("button", { name: "Fotoğraf çek" }).click();
   await page.getByText("İptal").click();
-  await page.getByText("Fotoğraf çek").click();
+  await page.getByRole("button", { name: "Fotoğraf çek" }).click();
   const img = page.getByAltText("Çekilen poz");
   await expect(img).toBeVisible({ timeout: 7000 });
   expect(

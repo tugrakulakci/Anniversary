@@ -17,8 +17,14 @@ test("İki rol ve tekrar çekim", async ({ page: owner, browser }) => {
   };
   for (const side of ["left", "right"]) {
     for (let i = 0; i < 4; i++) {
-      if (side === "right" && i === 1)
+      if (side === "right" && i === 1) {
+        await page
+          .locator(".pair img")
+          .evaluateAll((imgs) =>
+            Promise.all(imgs.map((el) => (el as HTMLImageElement).decode())),
+          );
         await page.screenshot({ path: "test-results/ikinci.png" });
+      }
       if (i === 3) {
         await click("Örnek kare");
         await page.getByText("Bunu kullan").evaluate((el) => {

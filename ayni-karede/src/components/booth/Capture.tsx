@@ -1,11 +1,11 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { story, samplePhoto, type Side } from "@/lib/booth/story";
 import { render, jpeg } from "@/lib/booth/photo";
 
 export function Picture({ photo, alt }: { photo: Blob; alt: string }) {
   const ref = useRef<HTMLImageElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const url = URL.createObjectURL(photo);
     ref.current!.src = url;
     return () => URL.revokeObjectURL(url);
@@ -31,6 +31,7 @@ export function Capture({ side, index, left, save }: Props) {
   const [ready, setReady] = useState(false),
     [count, setCount] = useState(0);
   const [crop, setCrop] = useState<number[] | null>(null);
+  const [flash, setFlash] = useState(false);
   const [photo, setPhoto] = useState<Blob | null>(null);
   const [error, setError] = useState(""),
     [saving, setSaving] = useState(false);
@@ -52,6 +53,7 @@ export function Capture({ side, index, left, save }: Props) {
     setCrop(null);
     setError("");
     setPhoto(null);
+    setFlash(false);
   }
   useEffect(() => {
     function hide() {
@@ -141,6 +143,7 @@ export function Capture({ side, index, left, save }: Props) {
       if (id === generation.current) {
         reset();
         setPhoto(result);
+        setFlash(!crop);
       }
     } catch {
       if (id === generation.current)
@@ -174,8 +177,9 @@ export function Capture({ side, index, left, save }: Props) {
       setSaving(false);
     }
   }
+  const expanded = camera === "live" || !!crop || !!photo;
   const pane = (
-    <div className="pane">
+    <div className="pane viewfinder" data-flash={flash}>
       {photo ? (
         <Picture photo={photo} alt="Çekilen poz" />
       ) : crop ? (
@@ -201,27 +205,42 @@ export function Capture({ side, index, left, save }: Props) {
           {camera === "waiting" ? (
             "İzin bekleniyor…"
           ) : (
-            <svg
-              aria-label="Kamera kapalı"
-              width="32"
-              height="32"
-              viewBox="0 0 32 32"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
+            <button
+              type="button"
+              className="open-camera"
+              aria-label="Seçili karede kamerayı aç"
+              onClick={start}
             >
-              <path d="M3 10h6l3-4h8l3 4h6v16H3Z" />
-              <circle cx="16" cy="17" r="5" />
-            </svg>
+              <svg
+                aria-hidden="true"
+                width="32"
+                height="32"
+                viewBox="0 0 32 32"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              >
+                <path d="M3 10h6l3-4h8l3 4h6v16H3Z" />
+                <circle cx="16" cy="17" r="5" />
+              </svg>
+            </button>
           )}
         </span>
       )}
-      {!!count && <b aria-live="polite">{count}</b>}
+      {!!count && (
+        <b role="timer" aria-live="polite">
+          {count}
+        </b>
+      )}
     </div>
   );
   return (
     <>
-      <div className="pair active" style={{ gridRow: index + 1 }}>
+      <div
+        className="pair active"
+        data-expanded={expanded}
+        style={{ gridRow: `var(--active-row, ${index + 1})` }}
+      >
         {side === "left" ? (
           pane
         ) : (
@@ -284,16 +303,20 @@ export function Capture({ side, index, left, save }: Props) {
                 <button onClick={start}>Kamerayı aç</button>
               ) : (
                 camera === "live" && (
-                  <button disabled={!ready} onClick={shutter}>
-                    Fotoğraf çek
-                  </button>
+                  <div className="shutter-group">
+                    <button
+                      type="button"
+                      className="shutter"
+                      aria-label="Fotoğraf çek"
+                      aria-describedby="timer-delay"
+                      disabled={!ready}
+                      onClick={shutter}
+                    />
+                    <span id="timer-delay">{story.seconds} sn</span>
+                  </div>
                 )
               )}
-              {(camera !== "off" || crop) && (
-                <button className="plain" onClick={reset}>
-                  Vazgeç
-                </button>
-              )}
+
               <input
                 hidden
                 ref={file}
@@ -308,20 +331,29 @@ export function Capture({ side, index, left, save }: Props) {
               <button className="plain" onClick={() => file.current?.click()}>
                 Galeriden seç
               </button>
-              <button
-                className="sample"
-                onClick={() => {
-                  reset();
-                  const id = generation.current;
-                  samplePhoto(side, index)
-                    .then((blob) => {
-                      if (id === generation.current) setPhoto(blob);
-                    })
-                    .catch(() => setError("Örnek açılamadı."));
-                }}
-              >
-                Örnek kare
-              </button>
+              {(camera !== "off" || crop) && (
+                <button className="quiet" onClick={reset}>
+                  Vazgeç
+                </button>
+              )}
+              {process.env.NODE_ENV === "development" &&
+                camera === "off" &&
+                !crop && (
+                  <button
+                    className="sample"
+                    onClick={() => {
+                      reset();
+                      const id = generation.current;
+                      samplePhoto(side, index)
+                        .then((blob) => {
+                          if (id === generation.current) setPhoto(blob);
+                        })
+                        .catch(() => setError("Örnek açılamadı."));
+                    }}
+                  >
+                    Örnek kare
+                  </button>
+                )}
             </>
           )}
         </div>

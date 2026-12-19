@@ -49,11 +49,18 @@ for (const [width, height] of [
     await page.getByText("Örnek kare").click();
     await expect(page.getByAltText("Çekilen poz")).toBeVisible();
     await checkFrames(1);
+    await expect(page.locator(".wordmark svg")).toBeVisible();
+    await expect(page.getByAltText("Sol poz 1")).toBeVisible();
+    await page.screenshot({
+      path: "test-results/preview" + width + ".png",
+      fullPage: true,
+    });
     await page.getByText("Tekrar çek").click();
     await checkFrames();
     await page.getByText("Örnek kare").click();
     await page.getByText("Bunu kullan").click();
     await expect(page.getByText("02 / 04")).toBeVisible();
+    await expect(page.locator(".returning")).toHaveCount(0);
     await checkFrames(1);
   });
 }

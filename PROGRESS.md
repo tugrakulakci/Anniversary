@@ -82,3 +82,7 @@
 - Her satırın iki fotoğrafı da çekildiğinde ortadaki boşluk kapanıyor. Boş ve yarım satırlarda 6 px boşluk, tekrar çekimde ve çekim öncesinde korunuyor.
 - PNG'de iki kare 960. piksel sınırında birleşiyor. Satır aralarındaki beyaz boşluklar korunuyor.
 - npm run typecheck, npm run lint, 3 birim testi ve 8 Chrome testi geçti. Üç ekran boyutunda çekim, tekrar çekim ve onay test edildi. PNG'nin orta iki piksel sütunu ve satır araları doğrulandı.
+
+## 08 · Mobil çekim alanını büyüt ve deklanşörü yenile
+- 360 px ekranda ilk kişinin kamera alanı 93 px’den 304 px’e çıktı. Davetli çekim sırasında sol kareyi görmeye devam ediyor. Vizör, dokunulabilir kamera, sayaç, deklanşör ve çekilen kareyi yerine taşıyan animasyon eklendi.
+- npm run lint, npm run typecheck, 3 birim testi ve 8 Playwright testi geçti. Sanal kamera ve üç ekran boyutu denendi. Gerçek telefon testi yapılmadı.
