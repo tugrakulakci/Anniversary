@@ -99,3 +99,7 @@
 ## 07 · PostgreSQL bağlantısını ve izole test ortamını kur
 - Sunucuya özel bağlantı havuzu, ayar denetimleri ve geçici PostgreSQL test ortamı kuruldu. .env.local Git dışında.
 - Tip kontrolü ve npm run test:db geçti. SELECT current_user yerelde booth_app döndürdü. Neon hesabı henüz bağlı değil.
+
+## 08 · Şeritleri başlatan kişiye göre ayır ve veritabanı sınırlarını uygula
+- 001_booth.sql ve 002_login.sql boş geçici PostgreSQL üzerinde sırayla uygulandı. İki kişiden biri şeridi başlatabiliyor.
+- npm run test:db geçti. Yinelenen konum, hatalı taraf, 0 ve 5, büyük JPEG ve şema değiştirme reddedildi. Üst kayıt silindiğinde bağlı kareler silindi. Bulut kurulumu bekliyor.
