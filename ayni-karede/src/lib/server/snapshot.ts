@@ -8,6 +8,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import {
   put,
   get,
+  head,
   del,
   BlobPreconditionFailedError,
   BlobServiceRateLimited,
@@ -83,7 +84,8 @@ async function download(name: string) {
   }
   return {
     bytes: Buffer.from(await new Response(item.stream).arrayBuffer()),
-    etag: item.blob.etag,
+    // GET carries the HTTP representation. Conditional PUT uses the raw storage tag.
+    etag: item.blob.etag.replace(/^(?:W\/)?"([^"]+)"$/, "$1"),
   };
 }
 export async function fetchPhoto(path: string) {
@@ -111,7 +113,12 @@ export async function snapshot<T>(
   action: (conn: Connection) => Promise<T>,
 ): Promise<T> {
   for (let i = 0; i < 5; i++) {
+    // When retrying a conflict, read the authoritative tag before re-reading the snapshot.
+    const metadata = i > 0 ? await head(key) : null;
     const current = await download(key);
+    if (metadata && (!metadata.etag || !current)) throw Error("Eksik sürüm");
+    const tag = metadata?.etag ?? current?.etag;
+    if (current && !tag) throw Error("Eksik sürüm");
     let stage = "prepare";
     const dir = await mkdtemp(join(tmpdir(), "duet-"));
     const file = join(dir, "data.sqlite");
@@ -153,7 +160,7 @@ export async function snapshot<T>(
               addRandomSuffix: false,
               contentType: "application/octet-stream",
               ...(current
-                ? { ifMatch: current.etag, allowOverwrite: true }
+                ? { ifMatch: tag!, allowOverwrite: true }
                 : { allowOverwrite: false }),
             });
             break;

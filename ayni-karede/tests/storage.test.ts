@@ -15,12 +15,15 @@ vi.mock("@vercel/blob", () => {
   return {
     BlobPreconditionFailedError,
     BlobServiceRateLimited: class extends Error {},
+    async head(path: string) {
+      return { etag: files.get(path)?.etag };
+    },
     async get(path: string) {
       const current = files.get(path);
       return current
         ? {
             statusCode: 200,
-            blob: { etag: current.etag },
+            blob: { etag: JSON.stringify(current.etag) },
             stream: new Response(new Uint8Array(current.bytes)).body,
           }
         : null;

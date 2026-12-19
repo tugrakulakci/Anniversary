@@ -109,6 +109,7 @@ export async function booth(req: NextRequest, path: string, user: Identity) {
   const expected = req.headers.get("x-revision");
   const requestId = req.headers.get("x-request-id");
   const put = method === "PUT" && /^photos\/[1-4]$/.test(action);
+  let savedPath: string | undefined;
   const jpeg = put ? await encode(req) : null;
   const form =
     method === "POST" && action === "invite" && owner
@@ -206,7 +207,9 @@ export async function booth(req: NextRequest, path: string, user: Identity) {
           id,
           side,
           rest[1],
-          db.sqlite ? await storePhoto(jpeg!, row.expires_at) : jpeg,
+          db.sqlite
+            ? (savedPath ??= await storePhoto(jpeg!, row.expires_at))
+            : jpeg,
           requestId,
         ],
       );
