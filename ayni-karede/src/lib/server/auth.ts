@@ -1,6 +1,11 @@
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import {
+  randomUUID,
+  createHash,
+  createHmac,
+  timingSafeEqual,
+} from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { settings, transaction } from "./database";
 
@@ -18,7 +23,7 @@ export function check(condition: unknown, status = 400): asserts condition {
 }
 export const ok = (data: unknown = {}) => NextResponse.json(data);
 export type Identity =
-  | { role: "owner"; person: number }
+  | { role: "owner"; person: number | string }
   | { role: "guest"; id: string; version: number };
 const cookieName = (role: string) => "duet_" + role;
 const signingKey = () => new TextEncoder().encode(settings().secret);
@@ -59,8 +64,13 @@ export async function identity(req: NextRequest) {
   return signed.payload as Identity;
 }
 
+export async function startVisitor() {
+  check(settings().publicBooth, 404);
+  return sign(ok(), { role: "owner", person: randomUUID() }, 7 * 86400);
+}
 export async function login(req: NextRequest) {
   const { secret, password, partner } = settings();
+  check(!settings().publicBooth && password && partner, 404);
   const ip =
     process.env.VERCEL === "1"
       ? req.headers.get("x-vercel-forwarded-for") || "unknown"

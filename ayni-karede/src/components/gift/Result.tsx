@@ -8,10 +8,12 @@ import { printStrip } from "@/lib/booth/download";
 export function Result({
   strip,
   restart,
+  publicBooth = false,
   message,
 }: {
   strip: Strip;
   restart: () => void;
+  publicBooth?: boolean;
   message?: import("@/lib/booth/live").Message;
 }) {
   const [letter, show] = useState(false);
@@ -58,7 +60,7 @@ export function Result({
     .join(" · ");
   return (
     <section className="booth print" data-printing={!!url && !printed}>
-      <BoothHeader title="İkimiz" />
+      <BoothHeader title={publicBooth ? "Şerit hazır" : "İkimiz"} />
       <div className="strip">
         {url ? (
           <img
@@ -106,15 +108,17 @@ export function Result({
             .
           </p>
         )}
-        <button
-          className="plain"
-          onClick={() => {
-            if (url) setPrinted(true);
-            show(true);
-          }}
-        >
-          Mektubunu aç
-        </button>
+        {!publicBooth && (
+          <button
+            className="plain"
+            onClick={() => {
+              if (url) setPrinted(true);
+              show(true);
+            }}
+          >
+            Mektubunu aç
+          </button>
+        )}
         <button className="quiet" onClick={restart}>
           Başa dön
         </button>

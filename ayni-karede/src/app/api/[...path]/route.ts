@@ -8,6 +8,7 @@ import {
   Failure,
   identity,
   login,
+  startVisitor,
   ok,
 } from "@/lib/server/auth";
 import { booth, collection } from "@/lib/server/booths";
@@ -28,6 +29,7 @@ async function dispatch(req: NextRequest) {
     );
   }
   if (req.method === "POST") {
+    if (path === "visitor/start") return startVisitor();
     if (path === "owner/login") return login(req);
     if (path === "invite/exchange") return exchange(req);
     if (path === "logout") return clear(clear(ok(), "owner"), "guest");

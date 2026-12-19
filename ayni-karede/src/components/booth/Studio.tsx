@@ -133,6 +133,7 @@ export function Studio({
     return (
       <Result
         strip={strip}
+        publicBooth={live?.publicBooth}
         message={live?.message}
         restart={() => {
           if (live) return live.restart();
@@ -219,7 +220,9 @@ export function Studio({
                     <input
                       type="text"
                       maxLength={60}
-                      placeholder="İkimiz"
+                      placeholder={
+                        live?.publicBooth ? "Fotoğraf şeridi" : "İkimiz"
+                      }
                       disabled={locked}
                       value={caption.names}
                       onChange={(e) =>

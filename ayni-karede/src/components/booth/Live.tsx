@@ -24,7 +24,13 @@ const labels = {
   completed: "Tamamlandı",
 };
 type Current = { info: Info; booth: Booth; message?: Message };
-export function Live({ role }: { role: Role }) {
+export function Live({
+  role,
+  publicBooth = false,
+}: {
+  role: Role;
+  publicBooth?: boolean;
+}) {
   const router = useRouter();
   const owner = role === "owner";
   const [list, setList] = useState<Info[]>();
@@ -45,13 +51,13 @@ export function Live({ role }: { role: Role }) {
       const info: Info = await (
         await api(role, id ? "booths/" + id : "current")
       ).json();
-      const { strip, message } = await loadStrip(role, info);
+      const { strip, message } = await loadStrip(role, info, publicBooth);
       inviteVersion.current = info.inviteVersion;
       revision.current = info.revision;
       setCount(info.count);
       setCurrent({ info, booth: demo(strip), message });
     },
-    [role],
+    [role, publicBooth],
   );
   const run = useCallback(
     async (task: () => Promise<void>) => {
@@ -80,7 +86,7 @@ export function Live({ role }: { role: Role }) {
     copy(false);
     if (owner) {
       try {
-        if (invite.current !== null) {
+        if (!publicBooth && invite.current !== null) {
           await api(role, "owner/login", "POST", invite.current);
           invite.current = null;
         }
@@ -92,6 +98,13 @@ export function Live({ role }: { role: Role }) {
         if (err instanceof RequestError && err.code === 401) {
           if (invite.current !== null)
             setError("Başlangıç bağlantısı geçersiz.");
+          if (publicBooth) {
+            await api(role, "visitor/start", "POST");
+            setList([]);
+            setCurrent(undefined);
+            setLogin(false);
+            return;
+          }
           setLogin(true);
           setList(undefined);
           setCurrent(undefined);
@@ -106,7 +119,7 @@ export function Live({ role }: { role: Role }) {
       }
       await open();
     }
-  }, [open, role, owner]);
+  }, [open, role, owner, publicBooth]);
   useEffect(() => {
     if (started.current) return;
     started.current = true;
@@ -167,7 +180,9 @@ export function Live({ role }: { role: Role }) {
     return (
       <section className="access">
         <BoothHeader />
-        {login ? (
+        {login && publicBooth ? (
+          <button onClick={() => run(enter)}>Fotokabini aç</button>
+        ) : login ? (
           <p>
             Şeritlerini görmek veya yeni bir şerit başlatmak için kişisel
             başlangıç bağlantını aç.
@@ -187,6 +202,11 @@ export function Live({ role }: { role: Role }) {
             >
               Yeni şerit başlat
             </button>
+            {publicBooth && (
+              <p className="hint">
+                Şeritlerine bu tarayıcıdan iki gün boyunca ulaşabilirsin.
+              </p>
+            )}
             {list.map((item) => (
               <button
                 className="plain"
@@ -198,19 +218,21 @@ export function Live({ role }: { role: Role }) {
                 <small>{stamp(item.created_at)}</small>
               </button>
             ))}
-            <button
-              disabled={busy}
-              className="quiet"
-              onClick={() =>
-                run(async () => {
-                  await api(role, "logout", "POST");
-                  setList(undefined);
-                  setLogin(true);
-                })
-              }
-            >
-              Çıkış yap
-            </button>
+            {!publicBooth && (
+              <button
+                disabled={busy}
+                className="quiet"
+                onClick={() =>
+                  run(async () => {
+                    await api(role, "logout", "POST");
+                    setList(undefined);
+                    setLogin(true);
+                  })
+                }
+              >
+                Çıkış yap
+              </button>
+            )}
           </>
         ) : busy ? (
           <p>Şerit hazırlanıyor…</p>
@@ -288,6 +310,7 @@ export function Live({ role }: { role: Role }) {
         key={info.id + ":" + info.revision}
         initial={current.booth}
         live={{
+          publicBooth,
           message: current.message,
           restart: back,
           waiting: (

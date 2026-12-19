@@ -19,6 +19,7 @@ export function settings() {
     PARTNER_PASSWORD: partner,
     RETENTION_DAYS: days = "30",
   } = process.env;
+  const publicBooth = process.env.BOOTH_ACCESS === "public";
   if (
     process.env.BOOTH_MODE !== "live" ||
     !origin ||
@@ -29,21 +30,25 @@ export function settings() {
       )) ||
     !secret ||
     !cron ||
-    !password ||
-    !partner ||
-    partner.length < 12 ||
+    (publicBooth && !!database) ||
     new URL(origin).origin !== origin ||
     (!origin.startsWith("https://") &&
       !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) ||
     (database && new URL(database).username !== "booth_app") ||
     secret.length < 32 ||
     cron.length < 32 ||
-    password.length < 12 ||
-    new Set([secret, cron, password, partner]).size !== 4 ||
+    secret === cron ||
+    (!publicBooth &&
+      (!password ||
+        !partner ||
+        password.length < 12 ||
+        partner.length < 12 ||
+        new Set([secret, cron, password, partner]).size !== 4)) ||
     !/^[1-9]\d{0,3}$/.test(days)
   )
     throw Error("Eksik ayar");
   return {
+    publicBooth,
     origin,
     database,
     secret,

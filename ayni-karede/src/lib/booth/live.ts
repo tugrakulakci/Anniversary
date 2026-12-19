@@ -14,6 +14,7 @@ export type Info = Caption & {
 };
 export type Message = { author: string; salutation: string; text: string };
 export type LiveActions = {
+  publicBooth?: boolean;
   save: (pos: number, blob: Blob) => Promise<void>;
   finish: (caption: Caption) => Promise<void>;
   waiting: React.ReactNode;
@@ -31,6 +32,7 @@ export class RequestError extends Error {
           409: "Şerit başka bir ekranda değişti.",
           413: "Daha küçük bir fotoğraf seç.",
           415: "Bu fotoğrafı açamadım.",
+          422: "Altı şeridin var. Yeni bir şerit için eskilerden birini sil.",
           429: "Çok fazla deneme yaptın. 15 dakika sonra tekrar dene.",
         } as Record<number, string>
       )[code] || "Bağlantı kurulamadı. Tekrar dene.",
@@ -60,7 +62,7 @@ export async function api(
   if (!response.ok) throw new RequestError(response.status);
   return response;
 }
-export async function loadStrip(role: Role, info: Info) {
+export async function loadStrip(role: Role, info: Info, publicBooth = false) {
   const path = "booths/" + info.id;
   const strip: Strip = {
     phase:
@@ -78,7 +80,7 @@ export async function loadStrip(role: Role, info: Info) {
     );
   }
   const message: Message | undefined =
-    info.status === "completed"
+    !publicBooth && info.status === "completed"
       ? await (await api(role, path + "/letter")).json()
       : undefined;
   return { strip, message };

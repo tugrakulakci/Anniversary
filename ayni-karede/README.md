@@ -53,3 +53,7 @@ Başlatan kişi **Şeritlerim** üzerinden şeridi açıp **Yeni bağlantı olu�
 - OWNER_NAME ve PARTNER_NAME isteğe bağlıdır. LETTER ve PARTNER_LETTER şeridi başlatan kişiye göre seçilir. Bunlar sunucuda tutulur ve ilk bağlantı oluşturulduğunda sabitlenir. Boş bırakılırsa örnek bir yıldönümü notu kullanılır.
 - Erişim oluşturulduktan RETENTION_DAYS gün sonra kapanır. Varsayılan süre 30 gündür. Günlük görev UTC 03.00 için tanımlanmıştır. İptal edilen ve süresi dolan kayıtları en fazla 50 şeritlik gruplar halinde, eski dosyaları da en fazla 500 adetlik gruplar halinde temizler. Başarısız yazma nedeniyle dizine eklenemeyen fotoğraflara da saklama süresi atanır.
 - `npm run test:db` ve `npm run build && npm run test:live` geçici yerel PostgreSQL kullanır. `npm test` içindeki SQLite senaryosu nesne deposunu taklit eder. Testler üretim parolası gerektirmez.
+
+## Genel fotokabin
+
+[Duet Fotokabin](https://duet-fotokabin.vercel.app/) ziyaretçinin kendi tarayıcısında şerit başlatmasını sağlar. Davet adresi diğer kişinin dört fotoğraf eklemesini sağlar. Tamamlanan şerit PNG olarak indirilir. Genel sürüm kendi Vercel projesini, özel Blob deposunu ve imza anahtarlarını kullanır. Bu projede BOOTH_ACCESS=public ve RETENTION_DAYS=2 olarak ayarlanır.

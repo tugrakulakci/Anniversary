@@ -12,7 +12,8 @@ const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
 const active = "status <> 'revoked' and expires_at>now()";
 const summary =
   "id,status,cast(revision as integer) as revision,created_at,expires_at,gift->>'names' as names,gift->>'date' as date";
-function gift(person: number) {
+function gift(person: number | string) {
+  if (settings().publicBooth) return { names: "Fotoğraf şeridi", date: "" };
   const {
     OWNER_NAME,
     PARTNER_NAME,
@@ -50,8 +51,19 @@ export async function collection(method: string, user: Identity) {
     return ok(result.rows);
   }
   check(method === "POST", 405);
-  const { days } = settings();
+  const { days, publicBooth } = settings();
   return transaction(async (db) => {
+    if (publicBooth) {
+      const {
+        rows: [quota],
+      } = await db.query(
+        "select count(*) as total,count(case when creator=$1 then 1 end) as own from booth_sessions where " +
+          active,
+        [user.person],
+      );
+      check(Number(quota.total) < 150, 503);
+      check(Number(quota.own) < 6, 422);
+    }
     const {
       rows: [row],
     } = await db.query(
@@ -135,6 +147,7 @@ export async function booth(req: NextRequest, path: string, user: Identity) {
     );
     const complete = row.status === "completed";
     if (!write && action === "letter") {
+      check(!settings().publicBooth, 404);
       check(complete, 403);
       const {
         rows: [letter],
@@ -234,7 +247,9 @@ export async function booth(req: NextRequest, path: string, user: Identity) {
           frozen = {
             ...gift(user.person),
             ...caption,
-            names: caption.names || "İkimiz",
+            names:
+              caption.names ||
+              (settings().publicBooth ? "Fotoğraf şeridi" : "İkimiz"),
           };
         } catch {
           throw new Failure(400);

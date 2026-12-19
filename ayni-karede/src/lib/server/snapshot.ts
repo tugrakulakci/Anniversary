@@ -38,7 +38,7 @@ const schema = `
 pragma secure_delete=on;
 pragma foreign_keys=on;
 create table if not exists booth_sessions(
- id text primary key, creator integer not null check(creator in(1,2)),
+ id text primary key, creator ${process.env.BOOTH_ACCESS === "public" ? "text not null" : "integer not null check(creator in(1,2))"},
  status text default 'draft' check(status in('draft','invited','completed','revoked')),
  invite_hash text unique,invite_version integer default 0,revision integer default 0,
  gift text not null,created_at text default (now()),expires_at text not null,completed_at text);

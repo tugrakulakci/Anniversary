@@ -150,3 +150,7 @@
 ## 18 · Prova kodunu ve testleri düzenle, proje haritası ekle
 - Prova ekranları ve prova paylaşım istemcisi demo klasörlerine taşındı. Birim ve uçtan uca testler ayrı klasörlerden çalışıyor. GitHub ana sayfasına kurulum ve kaynak dosya rehberi eklendi; kullanım notları canlı bağlantı akışıyla eşleştirildi.
 - Lint, tip kontrolü, 5 birim testi, 10 tarayıcı testi, üretim derlemesi, PostgreSQL şeması ve üretim akışı testi geçti.
+
+## 19 · Herkese açık bağımsız fotokabin ekle
+- Genel sürümde tarayıcıya özel imzalı ziyaretçi kimliği ve iki günlük şeritler kullanılır. Mektup kaydedilmez ve mektup ekranı sunulmaz. Ayrı Vercel projesi ve özel depoyla yapılandırıldı.
+- Tip kontrolü, lint ve 5 birim testi geçti.
