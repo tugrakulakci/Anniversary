@@ -35,3 +35,21 @@ Playwright bilgisayardaki Chrome ve sentetik kamera kullanır. Gerçek telefon t
 Yalnızca geliştirme sunucusunda BOOTH_MODE=demo ile çalışır. Bağlantı oluşturulunca ilk dört JPEG, isimler ve tarih, şerit tamamlanınca diğer dört JPEG yerel sunucunun belleğine gider. Sayfayı yenilerseniz kaydedilmemiş çekimleri kaybedersiniz. Tekrar girişte orijinal bağlantı gerekir. Sunucu yeniden başlarsa veya bir saat geçerse prova sona erer. Aynı anda en fazla 32 prova tutulur. İnternet üzerinden paylaşım için kalıcı sunucu ve HTTPS kurulumu henüz yapılmadı.
 
 [Örnek şeridi açın](http://127.0.0.1:3000/davet?ornek=1) seçeneği sunucuya fotoğraf göndermeden ikinci tarafı gösterir.
+
+## İki kişiyle kullanım
+
+[Duet’i açın](https://duet-anniversary.vercel.app/). Her iki kişi de kendisine ait başlangıç parolasıyla kendi şeritlerini görür. **Yeni şerit başlat** ile sol tarafı hazırlayın. Her **Bunu kullan** onayı tek kareyi kaydeder. Sayfayı yenilediğinizde taslağınızı seçebilirsiniz.
+
+İsimleri ve tarihi son kontrolde belirleyin. **Bağlantı oluştur** ve **Bağlantıyı kopyala** ile adresi yalnızca katılmasını istediğiniz kişiye iletin. Bağlantıyı bilen herkes parola olmadan fotoğrafları görebilir, sağ tarafı düzenleyip şeridi tamamlayabilir ve sonrasında mektubu görebilir. Bir davet aynı tarayıcıda daha önce açılan davet oturumunun yerini alır. Eski bir şeride dönmek için o şeridin bağlantısını tekrar açın.
+
+Başlatan kişi **Şeritlerim** üzerinden şeridi açıp **Yeni bağlantı oluştur** ile eski daveti iptal edebilir. Önceki bağlantı ve misafir oturumu sunucuda geçersiz olur. Onaylı kareler korunur. Farklı fotoğraflar için yeni şerit başlatın. **Şeridi sil** her iki tarafın erişimini kapatır. İndirilen dosyalar cihazlarda kalır. Ortak cihazda kullandıysanız hesabınızdan çıkın.
+
+## Yayın yapılandırması
+
+- Next.js ve Node.js 24 kullanılır. Depo kökünden çalışılıyorsa Vercel proje dizini `ayni-karede` olmalıdır. GitHub entegrasyonu olmadan kaynak yükleme ile yapılan yayınlarda yeni commit’lerin otomatik yayınlanması beklenmez.
+- Production için `BOOTH_MODE=live` ve tam HTTPS adresini içeren `APP_ORIGIN` gerekir. `OWNER_PASSWORD` ve `PARTNER_PASSWORD` farklı, güçlü başlangıç parolalarıdır. `SESSION_SECRET` ve `CRON_SECRET` için ayrı rastgele değerler kullanın. Gizli ayarları depoya eklemeyin. Anahtarları değiştirince tekrar dağıtın. Oturumları da geçersiz kılmak için SESSION_SECRET değerini yenileyin.
+- Bu iki kişilik kurulumda `BOOTH_STORAGE=private-blob` ve ayrı özel Vercel Blob deposunun `BLOB_READ_WRITE_TOKEN` ayarı kullanılır. DATABASE_URL boş kalır. Sadece üretim projesini bu depoya bağlayın. Testlerde sentetik veri kullanın. Veritabanı SQLite dosyasıdır. Güncellemelerde dosyanın sürümü karşılaştırılır. JPEG dosyaları ayrı özel nesnelerdir. Daha yüksek trafikte tüm dizin dosyasını her istekte okumak pahalılaşır.
+- PostgreSQL seçilirse boş bir veritabanında kısıtlı booth_app rolünü oluşturun. Şema sahibiyle db/migrations altındaki 001 ve 002 dosyalarını sırayla uygulayın. Uygulamaya sadece booth_app bağlantısını DATABASE_URL ile tanımlayın. Depolama yöntemleri arasında veri otomatik taşınmaz.
+- OWNER_NAME ve PARTNER_NAME isteğe bağlıdır. LETTER ve PARTNER_LETTER şeridi başlatan kişiye göre seçilir. Bunlar sunucuda tutulur ve ilk bağlantı oluşturulduğunda sabitlenir. Boş bırakılırsa örnek bir yıldönümü notu kullanılır.
+- Erişim oluşturulduktan RETENTION_DAYS gün sonra kapanır. Varsayılan süre 30 gündür. Günlük görev UTC 03.00 için tanımlanmıştır. İptal edilen ve süresi dolan kayıtları en fazla 50 şeritlik gruplar halinde, eski dosyaları da en fazla 500 adetlik gruplar halinde temizler. Başarısız yazma nedeniyle dizine eklenemeyen fotoğraflara da saklama süresi atanır.
+- `npm run test:db` ve `npm run build && npm run test:live` geçici yerel PostgreSQL kullanır. `npm test` içindeki SQLite senaryosu nesne deposunu taklit eder. Testler üretim parolası gerektirmez.

@@ -14,6 +14,7 @@ vi.mock("@vercel/blob", () => {
   class BlobPreconditionFailedError extends Error {}
   return {
     BlobPreconditionFailedError,
+    BlobServiceRateLimited: class extends Error {},
     async get(path: string) {
       const current = files.get(path);
       return current

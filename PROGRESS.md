@@ -124,3 +124,7 @@
 - Ayrı Vercel projesi ve özel depo seçildi. Şerit bilgileri SQLite’ta, fotoğraflar benzersiz özel dosyalarda. Koşullu yazma çakışırsa son kayıt okunup işlem tekrar denetlenir. PostgreSQL seçeneği korundu.
 - Geçti — tip kontrolü, lint, 5 birim testi, derleme, PostgreSQL üzerinde üretim tarayıcı testi. SQLite senaryosunda depolama servisi taklit edilerek çift yazma, indirme, iptal ve temizlik sınandı. Önceki 10 yerel demo testi geçti.
 - Denenmedi — fiziksel telefon, gerçek fotoğraf, gerçek zamanlayıcı. Canlı sağlayıcı doğrulaması sırada.
+
+## 14 · Vercel yayınını denetle ve depolama hatalarını ayır
+- GitHub entegrasyonu kurulu olmadığı için yalnızca takip edilen uygulama kaynakları Vercel’e gönderildi. Üretimde ilk girişten sonra ikinci yazma isteği 503 verdi. Kişisel içerik olmadan hata aşamasını ayıran kayıtlar ve sınırlı yeniden deneme eklendi.
+- Yerel tip kontrolü, lint ve 5 test geçti. Yayın doğrulaması devam ediyor.

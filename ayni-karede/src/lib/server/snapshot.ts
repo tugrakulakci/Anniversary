@@ -5,9 +5,33 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
-import { put, get, del, BlobPreconditionFailedError } from "@vercel/blob";
+import {
+  put,
+  get,
+  del,
+  BlobPreconditionFailedError,
+  BlobServiceRateLimited,
+} from "@vercel/blob";
 import type { Connection } from "./database";
 
+function diagnostic(stage: string, error: unknown) {
+  const code =
+    error instanceof Error && "code" in error ? String(error.code) : "";
+  const name = error instanceof Error ? error.constructor.name : "unknown";
+  const detail =
+    error instanceof Error
+      ? error.message.match(
+          /(?:Failed to fetch blob: [0-9]+|ETag|[Pp]recondition|[Oo]verwrite|[Rr]ate limit|[Tt]oo many|[Ss]ignature|[Uu]nauthorized|[Cc]ontent [Tt]ype|[Ff]orbidden|[Ii]nvalid token|[Ii]nvalid [Pp]ath|[Ss]tore not found|[Aa]ccess denied|[Ss]uspended|[Ss]tatus code [0-9]+)/,
+        )?.[0]
+      : "";
+  console.error(
+    "Duet storage",
+    stage,
+    name,
+    /^[A-Z_0-9]{1,35}$/.test(code) ? code : "",
+    detail ?? "",
+  );
+}
 const key = "duet/v1/index.sqlite";
 const schema = `
 pragma secure_delete=on;
@@ -46,9 +70,17 @@ export async function storePhoto(bytes: Buffer, expires: string) {
   return name;
 }
 async function download(name: string) {
-  const item = await get(name, { access: "private", useCache: false });
+  const item = await get(name, { access: "private", useCache: false }).catch(
+    (e) => {
+      diagnostic("read", e);
+      throw e;
+    },
+  );
   if (!item) return null;
-  if (item.statusCode !== 200 || !item.blob.etag) throw Error("Geçersiz kayıt");
+  if (item.statusCode !== 200 || !item.blob.etag) {
+    console.error("Duet storage: invalid etag");
+    throw Error("Geçersiz kayıt");
+  }
   return {
     bytes: Buffer.from(await new Response(item.stream).arrayBuffer()),
     etag: item.blob.etag,
@@ -80,6 +112,7 @@ export async function snapshot<T>(
 ): Promise<T> {
   for (let i = 0; i < 5; i++) {
     const current = await download(key);
+    let stage = "prepare";
     const dir = await mkdtemp(join(tmpdir(), "duet-"));
     const file = join(dir, "data.sqlite");
     try {
@@ -90,6 +123,7 @@ export async function snapshot<T>(
       try {
         db.function("now", () => new Date().toISOString());
         db.exec(schema);
+        stage = "query";
         result = await action({
           sqlite: true,
           async query(sql, values = []) {
@@ -110,14 +144,29 @@ export async function snapshot<T>(
       }
       if (!dirty) return result;
       try {
-        await put(key, await readFile(file), {
-          access: "private",
-          addRandomSuffix: false,
-          contentType: "application/octet-stream",
-          ...(current
-            ? { ifMatch: current.etag, allowOverwrite: true }
-            : { allowOverwrite: false }),
-        });
+        stage = "commit";
+        const bytes = await readFile(file);
+        for (let retry = 0; ; retry++) {
+          try {
+            await put(key, bytes, {
+              access: "private",
+              addRandomSuffix: false,
+              contentType: "application/octet-stream",
+              ...(current
+                ? { ifMatch: current.etag, allowOverwrite: true }
+                : { allowOverwrite: false }),
+            });
+            break;
+          } catch (e) {
+            if (
+              !(e instanceof BlobServiceRateLimited) ||
+              retry >= 2 ||
+              e.retryAfter > 4
+            )
+              throw e;
+            await wait(Math.max(1100, (e.retryAfter || 0) * 1000));
+          }
+        }
         return result;
       } catch (err) {
         if (
@@ -125,8 +174,12 @@ export async function snapshot<T>(
           (current || !(await download(key)))
         )
           throw err;
-        await wait(100 * (i + 1));
+        if (i === 4) diagnostic("conflict", err);
+        await wait(150 * (i + 1));
       }
+    } catch (e) {
+      if (!(e instanceof Error && "status" in e)) diagnostic(stage, e);
+      throw e;
     } finally {
       await unlink(file).catch(() => {});
       await rmdir(dir).catch(() => {});
